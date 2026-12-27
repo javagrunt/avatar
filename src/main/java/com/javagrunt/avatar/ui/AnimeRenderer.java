@@ -13,7 +13,8 @@ import com.javagrunt.avatar.state.EmaFilter;
 import com.javagrunt.avatar.state.Viseme;
 
 /**
- * The anime look: hard-edged cel shadows, tapered lines and large detailed eyes. Face parts sit on an
+ * The anime look: hard-edged cel shadows, tapered lines, a square jaw,
+ * heavy straight brows and narrow eyes. Face parts sit on an
  * imaginary cylinder, so they slide and narrow as the head turns. Breathing and a trailing body keep the
  * figure alive between expressions.
  */
@@ -22,10 +23,11 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final double CX = 320;
     private static final double EYE_Y = 268;
     private static final double EYE_DX = 57;
-    private static final double EYE_SCALE = 1.14;
-    private static final double NOSE_Y = 324;
-    private static final double MOUTH_Y = 361;
-    private static final double CHIN_Y = 412;
+    private static final double EYE_SCALE = 1.12;
+    private static final double LENS_TOP = 26;
+    private static final double NOSE_Y = 328;
+    private static final double MOUTH_Y = 370;
+    private static final double CHIN_Y = 424;
     private static final double NECK_Y = 432;
     /** Radius of the cylinder the face is wrapped around, and how strongly head turn rotates it. */
     private static final double FACE_RADIUS = 150;
@@ -41,13 +43,11 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final Color SKIN_SHADE = Color.web("#7f4c30");
     private static final Color SKIN_LIGHT = Color.web("#c98f5c");
     private static final Color SHINE = Color.web("#ffe9cf", 0.75);
-    private static final Color BLUSH = Color.web("#b8402f", 0.75);
     private static final Color BROW = Color.web("#25140d");
     private static final Color EYE_WHITE = Color.web("#fffaf2");
     private static final Color EYE_SHADE = Color.web("#8d6f7c", 0.5);
     private static final Color IRIS_DARK = Color.web("#2a1208");
     private static final Color IRIS_MID = Color.web("#7a3d17");
-    private static final Color IRIS_GLOW = Color.web("#e39a45");
     private static final Color MOUTH = Color.web("#6b1f22");
     private static final Color TONGUE = Color.web("#dd7068");
     private static final Color TEETH = Color.web("#fffaf2");
@@ -169,19 +169,19 @@ final class AnimeRenderer implements AvatarRenderer {
         g.setFill(SKIN_SHADE); // hard shadow cast by the jaw, ending in a point
         double[] left = lean(200, 330);
         double[] right = lean(440, 330);
-        double[] jaw = lean(392, 408);
+        double[] jaw = lean(410, 420);
         g.beginPath();
         g.moveTo(left[0], left[1]);
         g.lineTo(right[0], right[1]);
         g.lineTo(jaw[0], jaw[1]);
-        g.quadraticCurveTo(362, 440, 330, 474);
-        g.quadraticCurveTo(304, 446, 262, 478);
+        g.quadraticCurveTo(370, 452, 332, 484);
+        g.quadraticCurveTo(300, 456, 250, 488);
         g.lineTo(200, 520);
         g.closePath();
         g.fill();
         g.setFill(LINE);
-        taper(g, 300, 470, 306, 486, 316, 496, 1.6); // collarbones
-        taper(g, 352, 466, 346, 484, 334, 496, 1.6);
+        taper(g, 268, 448, 288, 480, 312, 498, 2.4); // neck muscles
+        taper(g, 376, 444, 356, 478, 330, 498, 2.4);
         g.restore();
         neckPath(g);
         line(g, 3.6);
@@ -194,15 +194,15 @@ final class AnimeRenderer implements AvatarRenderer {
 
     /** The top edge leans with the head and stays hidden behind the jaw. */
     private void neckPath(GraphicsContext g) {
-        double[] topLeft = lean(268, 340);
-        double[] topRight = lean(372, 340);
-        double[] sideLeft = lean(263, 406);
-        double[] sideRight = lean(377, 406);
+        double[] topLeft = lean(250, 340);
+        double[] topRight = lean(390, 340);
+        double[] sideLeft = lean(246, 410);
+        double[] sideRight = lean(394, 410);
         g.beginPath();
         g.moveTo(topLeft[0], topLeft[1]);
-        g.bezierCurveTo(sideLeft[0], sideLeft[1], 262, 442, 236, 466);
-        g.bezierCurveTo(272, 524, 368, 524, 404, 466);
-        g.bezierCurveTo(378, 442, sideRight[0], sideRight[1], topRight[0], topRight[1]);
+        g.bezierCurveTo(sideLeft[0], sideLeft[1], 244, 440, 212, 464);
+        g.bezierCurveTo(258, 526, 382, 526, 428, 464);
+        g.bezierCurveTo(396, 440, sideRight[0], sideRight[1], topRight[0], topRight[1]);
         g.closePath();
     }
 
@@ -223,9 +223,9 @@ final class AnimeRenderer implements AvatarRenderer {
         g.closePath();
         g.fill();
         g.beginPath(); // shadow under the collar
-        g.moveTo(232, 462);
-        g.bezierCurveTo(270, 536, 372, 532, 410, 462);
-        g.bezierCurveTo(372, 510, 276, 512, 232, 462);
+        g.moveTo(210, 460);
+        g.bezierCurveTo(256, 540, 384, 536, 432, 460);
+        g.bezierCurveTo(386, 514, 260, 516, 210, 460);
         g.closePath();
         g.fill();
         fold(g, 196, 520, 226, 566, 206, 640, 16);
@@ -239,7 +239,7 @@ final class AnimeRenderer implements AvatarRenderer {
         taper(g, 526, 560, 508, 606, 512, 668, 2.4);
         taper(g, 190, 516, 214, 556, 208, 604, 2);
         taper(g, 470, 510, 446, 536, 446, 574, 2);
-        taper(g, 224, 474, CX, 556, 416, 474, 2.2); // collar rib
+        taper(g, 202, 472, CX, 562, 438, 472, 2.2); // collar rib
         shirtPath(g);
         line(g, 3.8);
         g.stroke();
@@ -257,13 +257,13 @@ final class AnimeRenderer implements AvatarRenderer {
 
     private static void shirtPath(GraphicsContext g) {
         g.beginPath();
-        g.moveTo(240, 454);
-        g.bezierCurveTo(208, 476, 156, 480, 116, 494);
-        g.bezierCurveTo(60, 514, 40, 584, 28, 700);
-        g.lineTo(612, 700);
-        g.bezierCurveTo(600, 584, 580, 514, 524, 494);
-        g.bezierCurveTo(484, 480, 432, 476, 400, 454);
-        g.bezierCurveTo(372, 508, 268, 508, 240, 454);
+        g.moveTo(218, 452);
+        g.bezierCurveTo(182, 472, 134, 474, 92, 488);
+        g.bezierCurveTo(40, 508, 24, 584, 16, 700);
+        g.lineTo(624, 700);
+        g.bezierCurveTo(616, 584, 600, 508, 548, 488);
+        g.bezierCurveTo(506, 474, 458, 472, 422, 452);
+        g.bezierCurveTo(388, 512, 252, 512, 218, 452);
         g.closePath();
     }
 
@@ -294,13 +294,13 @@ final class AnimeRenderer implements AvatarRenderer {
         g.beginPath();
         g.moveTo(CX, 84);
         g.bezierCurveTo(396, 84, 438, 138, 438, 216);
-        g.bezierCurveTo(438, 258, 435, 290, 428, 314);
-        g.bezierCurveTo(422, 344, 404, 368, 382, 388);
-        g.bezierCurveTo(364, 403, chinX + 34, chinY, chinX + 9, chinY);
-        g.lineTo(chinX - 8, chinY);
-        g.bezierCurveTo(chinX - 34, chinY, 276, 403, 258, 388);
-        g.bezierCurveTo(236, 368, 218, 344, 212, 314);
-        g.bezierCurveTo(205, 290, 202, 258, 202, 216);
+        g.bezierCurveTo(438, 262, 437, 296, 433, 326);
+        g.bezierCurveTo(430, 352, 425, 368, 412, 384); // square corner of the jaw
+        g.bezierCurveTo(396, 402, chinX + 58, chinY - 2, chinX + 32, chinY);
+        g.lineTo(chinX - 32, chinY);
+        g.bezierCurveTo(chinX - 58, chinY - 2, 244, 402, 228, 384);
+        g.bezierCurveTo(215, 368, 210, 352, 207, 326);
+        g.bezierCurveTo(203, 296, 202, 262, 202, 216);
         g.bezierCurveTo(202, 138, 244, 84, CX, 84);
         g.closePath();
     }
@@ -319,9 +319,9 @@ final class AnimeRenderer implements AvatarRenderer {
         g.moveTo(180, 70);
         g.lineTo(262, 78);
         g.bezierCurveTo(222 + t, 124, 216 + t, 190, 222 + t, 236);
-        g.bezierCurveTo(216 + t, 270, 220 + t, 296, 232 + t, 318); // cheekbone
-        g.bezierCurveTo(236 + t, 352, 262 + t, 378, 300 + t * 0.5, chinY - 9);
-        g.quadraticCurveTo(350, chinY - 5, 392, 372);
+        g.bezierCurveTo(216 + t, 270, 222 + t, 300, 246 + t, 322); // cheekbone
+        g.bezierCurveTo(238 + t, 352, 256 + t, 388, 290 + t * 0.5, chinY - 12);
+        g.quadraticCurveTo(352, chinY - 7, 410, 380);
         g.lineTo(420, 440);
         g.lineTo(180, 440);
         g.closePath();
@@ -342,7 +342,7 @@ final class AnimeRenderer implements AvatarRenderer {
         shine(g, 407 + sx, 188 + sy, 411 + sx, 197 + sy, 412 + sx, 208 + sy, 5);
 
         if (smile > RESTING_SMILE + 0.05) {
-            blush(g);
+            smileLines(g);
         }
         g.restore();
         headPath(g);
@@ -355,35 +355,42 @@ final class AnimeRenderer implements AvatarRenderer {
         taper(g, x0, y0, cx, cy, x1, y1, width);
     }
 
-    /** Slanted cheek lines that fade in with a smile. */
-    private void blush(GraphicsContext g) {
+    /** Creases beside the mouth that deepen with a smile. */
+    private void smileLines(GraphicsContext g) {
         // Never use setGlobalAlpha inside a clip: JavaFX then fades everything drawn in it.
-        g.setFill(BLUSH.deriveColor(0, 1, 1, Math.min(1, (smile - RESTING_SMILE) * 1.6)));
+        g.setFill(SKIN_SHADE.deriveColor(0, 1, 1, Math.min(1, (smile - RESTING_SMILE) * 2)));
+        double y = tiltY(0.8);
         for (double side : new double[] {-1, 1}) {
-            for (int i = -1; i <= 1; i++) {
-                double x = turnX(CX + side * 80 + i * 9);
-                double y = 325 + tiltY(0.6);
-                taper(g, x + 4, y - 7, x, y, x - 4, y + 7, 2.6);
-            }
+            taper(g, turnX(CX + side * 32), 328 + y, turnX(CX + side * 56), 344 + y,
+                    turnX(CX + side * 54), 372 + y, 3);
         }
     }
 
     private void nose(GraphicsContext g) {
         double x = turnX(CX) + yaw * 0.28; // the tip sticks out further than the face
         double y = NOSE_Y + tiltY(0.95);
+        double bridge = turnX(CX);
         g.setFill(SKIN_SHADE);
+        g.beginPath(); // the shaded side of a straight, strong bridge
+        g.moveTo(bridge - 13, y - 58);
+        g.quadraticCurveTo(bridge - 7, y - 34, x - 9, y - 12);
+        g.lineTo(x - 20, y - 3);
+        g.quadraticCurveTo(bridge - 15, y - 30, bridge - 13, y - 58);
+        g.closePath();
+        g.fill();
         g.beginPath();
-        g.moveTo(x - 15, y - 1);
-        g.quadraticCurveTo(x - 2, y + 4, x + 14, y - 2);
-        g.lineTo(x + 1, y + 12);
+        g.moveTo(x - 21, y - 1);
+        g.quadraticCurveTo(x, y + 5, x + 20, y - 2);
+        g.lineTo(x + 8, y + 11);
+        g.lineTo(x - 9, y + 11);
         g.closePath();
         g.fill();
         g.setFill(SKIN_LIGHT);
-        g.fillOval(x - 1, y - 16, 7, 9);
+        taper(g, bridge + 3, y - 46, bridge + 5, y - 28, x + 4, y - 9, 3);
         g.setFill(LINE);
-        taper(g, x - 19, y - 7, x - 22, y + 3, x - 12, y + 3, 2.2);
-        taper(g, x + 19, y - 7, x + 22, y + 3, x + 12, y + 3, 2.2);
-        taper(g, x - 7, y + 4, x, y + 8, x + 7, y + 3, 1.8);
+        taper(g, x - 22, y - 12, x - 30, y + 3, x - 14, y + 4, 3);
+        taper(g, x + 22, y - 12, x + 30, y + 3, x + 14, y + 4, 3);
+        taper(g, x - 10, y + 5, x, y + 10, x + 10, y + 4, 2.4);
     }
 
     // ---- eyes
@@ -398,10 +405,10 @@ final class AnimeRenderer implements AvatarRenderer {
         double lower = open * (1 - 0.4 * smile); // cheeks push the lower lid up
         double shut = 1 - open;
         double happy = shut * smile; // eyes closed in a smile curve upward
-        double innerY = 6;
-        double outerY = -3 + 7 * shut;
-        double upInner = innerY - 34 * open + 12 * shut - 34 * happy;
-        double upOuter = innerY - 38 * open + 12 * shut - 34 * happy;
+        double innerY = 4;
+        double outerY = -2 + 5 * shut;
+        double upInner = innerY - 24 * open + 9 * shut - 24 * happy;
+        double upOuter = innerY - 22 * open + 9 * shut - 24 * happy;
 
         g.save();
         g.translate(turnX(CX + side * EYE_DX), EYE_Y + tiltY(0.75));
@@ -410,36 +417,35 @@ final class AnimeRenderer implements AvatarRenderer {
         if (open > 0.08) {
             g.save();
             g.beginPath();
-            g.moveTo(-28, innerY);
-            g.bezierCurveTo(-20, upInner, 14, upOuter, 30, outerY);
-            g.bezierCurveTo(26, 10 + 14 * lower, -10, 12 + 16 * lower, -28, innerY);
+            g.moveTo(-27, innerY);
+            g.bezierCurveTo(-18, upInner, 14, upOuter, 28, outerY);
+            g.bezierCurveTo(20, 6 + 9 * lower, -10, 8 + 9 * lower, -27, innerY);
             g.closePath();
             g.clip();
             g.setFill(EYE_WHITE);
             g.fillRect(-40, -50, 80, 100);
-            iris(g, side, gazeX * 11, gazeY * 7 - 2);
+            iris(g, side, gazeX * 11, gazeY * 5 - 3);
             g.setFill(EYE_SHADE); // shadow of the lid on the eyeball
             g.beginPath();
             g.moveTo(-34, innerY);
-            g.bezierCurveTo(-20, upInner, 14, upOuter, 34, outerY);
-            g.lineTo(30, outerY + 5);
-            g.bezierCurveTo(14, upOuter + 9, -18, upInner + 9, -34, innerY + 5);
+            g.bezierCurveTo(-18, upInner, 14, upOuter, 34, outerY);
+            g.lineTo(30, outerY + 4);
+            g.bezierCurveTo(14, upOuter + 7, -16, upInner + 7, -34, innerY + 4);
             g.closePath();
             g.fill();
             g.restore();
 
-            g.setFill(LINE); // lower lash, outer half only
-            taper(g, 29, outerY + 3, 20, 10 + 12 * lower, -4, 10 + 11 * lower, 1.8);
-            g.setFill(SKIN_SHADE); // double eyelid
-            taper(g, -20, upInner * 0.62 - 3, 6, upOuter * 0.92 - 7, 31, outerY - 13, 2.2);
+            g.setFill(SKIN_SHADE); // a plain lower lid and a low crease, without lashes
+            taper(g, 26, outerY + 3, 14, 9 + 9 * lower, -14, 7 + 6 * lower, 1.8);
+            taper(g, -24, upInner * 0.7 - 1, 4, upOuter - 5, 30, outerY - 8, 2);
         }
 
-        g.setFill(LINE); // upper lash: heavy, with a flick at the outer corner
+        g.setFill(LINE); // upper lid: an even, nearly straight line that stops at the corner
         g.beginPath();
-        g.moveTo(-30, innerY + 1);
-        g.bezierCurveTo(-21, upInner - 3, 13, upOuter - 9, 38, outerY - 7);
-        g.quadraticCurveTo(34, outerY - 1, 30, outerY + 4);
-        g.bezierCurveTo(14, upOuter + 3, -18, upInner + 3, -30, innerY + 1);
+        g.moveTo(-29, innerY + 1);
+        g.bezierCurveTo(-19, upInner - 4, 14, upOuter - 5, 30, outerY - 1);
+        g.lineTo(28, outerY + 2);
+        g.bezierCurveTo(14, upOuter + 2, -17, upInner + 2, -29, innerY + 1);
         g.closePath();
         g.fill();
         g.restore();
@@ -448,32 +454,31 @@ final class AnimeRenderer implements AvatarRenderer {
     private static void iris(GraphicsContext g, double side, double lookX, double lookY) {
         double x = lookX * side; // the eye is mirrored, gaze is not
         g.setFill(LINE);
-        g.fillOval(x - 17.5, lookY - 22, 35, 44);
-        g.setFill(new LinearGradient(0, lookY - 20, 0, lookY + 20, false, CycleMethod.NO_CYCLE,
-                new Stop(0, IRIS_DARK), new Stop(0.5, IRIS_MID), new Stop(1, IRIS_GLOW)));
-        g.fillOval(x - 15.5, lookY - 20, 31, 40);
+        g.fillOval(x - 12.5, lookY - 13.5, 25, 27);
+        g.setFill(new LinearGradient(0, lookY - 12, 0, lookY + 12, false, CycleMethod.NO_CYCLE,
+                new Stop(0, IRIS_DARK), new Stop(1, IRIS_MID)));
+        g.fillOval(x - 10.5, lookY - 11.5, 21, 23);
         g.setFill(IRIS_DARK);
-        g.fillOval(x - 7.5, lookY - 11, 15, 20);
+        g.fillOval(x - 5.5, lookY - 6, 11, 12);
         // Light comes from the upper right for both eyes, so undo the mirroring.
-        double light = side;
         g.setFill(Color.WHITE);
-        g.fillOval(x + light * 6 - 5.5, lookY - 14, 11, 13);
-        g.fillOval(x - light * 7 - 3, lookY + 6, 6, 6);
-        g.setFill(Color.web("#ffd89a", 0.7));
-        g.fillOval(x - 7, lookY + 12, 14, 5);
+        g.fillOval(x + side * 4.5 - 3, lookY - 7, 6, 6);
     }
 
     private void brow(GraphicsContext g, double side, double raise) {
         double r = Math.clamp(raise, -1.0, 1.0);
         double frown = Math.max(0, -r);
         g.save();
-        g.translate(turnX(CX + side * EYE_DX), EYE_Y - 53 - 15 * r + tiltY(0.6));
+        g.translate(turnX(CX + side * EYE_DX), EYE_Y - 41 - 13 * r + tiltY(0.6));
         g.scale(side * turnScale(CX + side * EYE_DX), 1);
         g.setFill(BROW);
-        g.beginPath(); // blunt inner end, pointed outer end
-        g.moveTo(-28, 1 + 9 * frown);
-        g.quadraticCurveTo(4, -13 + 3 * frown, 37, 5);
-        g.quadraticCurveTo(6, -3 + 3 * frown, -26, 9 + 9 * frown);
+        g.beginPath(); // thick and nearly straight, with the bend close to the outer end
+        g.moveTo(-35, -4 + 9 * frown);
+        g.lineTo(18, -12 + 2 * frown);
+        g.lineTo(42, 0);
+        g.lineTo(40, 4);
+        g.lineTo(17, 0 + 2 * frown);
+        g.lineTo(-34, 9 + 9 * frown);
         g.closePath();
         g.fill();
         g.restore();
@@ -502,7 +507,7 @@ final class AnimeRenderer implements AvatarRenderer {
             g.setLineWidth(4.6);
             g.stroke();
             g.setLineWidth(8);
-            g.strokeLine(x - w + 5, y - 32, x + w - 5, y - 32);
+            g.strokeLine(x - w + 3, y - LENS_TOP, x + w - 3, y - LENS_TOP);
         }
         double left = turnX(CX - EYE_DX) + 45 * turnScale(CX - EYE_DX);
         double right = turnX(CX + EYE_DX) - 45 * turnScale(CX + EYE_DX);
@@ -525,11 +530,12 @@ final class AnimeRenderer implements AvatarRenderer {
 
     private static void lens(GraphicsContext g, double x, double y, double w) {
         g.beginPath();
-        g.moveTo(x - w, y - 32);
-        g.lineTo(x + w, y - 32);
-        g.bezierCurveTo(x + w, y + 4, x + w * 0.94, y + 34, x + w * 0.56, y + 34);
-        g.lineTo(x - w * 0.56, y + 34);
-        g.bezierCurveTo(x - w * 0.94, y + 34, x - w, y + 4, x - w, y - 32);
+        g.moveTo(x - w, y - LENS_TOP);
+        g.lineTo(x + w, y - LENS_TOP);
+        g.lineTo(x + w * 0.95, y + 18);
+        g.quadraticCurveTo(x + w * 0.92, y + 27, x + w * 0.74, y + 27);
+        g.lineTo(x - w * 0.74, y + 27);
+        g.quadraticCurveTo(x - w * 0.92, y + 27, x - w * 0.95, y + 18);
         g.closePath();
     }
 
@@ -537,10 +543,10 @@ final class AnimeRenderer implements AvatarRenderer {
 
     private void mouth(GraphicsContext g) {
         MouthShape m = mouth;
-        double w = m.halfWidth() * (0.72 + 0.2 * smile) * turnScale(CX);
+        double w = m.halfWidth() * (0.86 + 0.2 * smile) * turnScale(CX);
         double x = turnX(CX) + yaw * 0.08;
         double y = MOUTH_Y + tiltY(0.8);
-        double corner = y - m.smile() * 0.35 - 9 * smile;
+        double corner = y - m.smile() * 0.35 - 7 * smile;
 
         g.setFill(SKIN_SHADE); // lower lip shadow
         double under = y + m.opening() * 0.75 + 12;
@@ -548,8 +554,8 @@ final class AnimeRenderer implements AvatarRenderer {
 
         if (m.opening() < 5) {
             g.setFill(LINE);
-            double dip = y + 4 + 9 * smile + m.opening();
-            taper(g, x - w, corner, x, dip, x + w, corner, 2.6);
+            double dip = y + 3 + 7 * smile + m.opening();
+            taper(g, x - w, corner, x, dip, x + w, corner, 3.4);
             taper(g, x - w - 3, corner - 3, x - w - 1, corner + 2, x - w + 5, corner + 3, 1.6);
             taper(g, x + w + 3, corner - 3, x + w + 1, corner + 2, x + w - 5, corner + 3, 1.6);
             return;

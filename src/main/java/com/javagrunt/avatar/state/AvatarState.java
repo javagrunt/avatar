@@ -33,6 +33,7 @@ public final class AvatarState {
     private final DoubleProperty gazeX = new SimpleDoubleProperty(0);
     private final DoubleProperty gazeY = new SimpleDoubleProperty(0);
     private final DoubleProperty smile = new SimpleDoubleProperty(0);
+    private final DoubleProperty pucker = new SimpleDoubleProperty(0);
     private final DoubleProperty mouthOpen = new SimpleDoubleProperty(0);
     private final ObjectProperty<Viseme> viseme = new SimpleObjectProperty<>(Viseme.CLOSED);
 
@@ -93,6 +94,7 @@ public final class AvatarState {
     public DoubleProperty gazeXProperty() { return gazeX; }
     public DoubleProperty gazeYProperty() { return gazeY; }
     public DoubleProperty smileProperty() { return smile; }
+    public DoubleProperty puckerProperty() { return pucker; }
     public DoubleProperty mouthOpenProperty() { return mouthOpen; }
     public ObjectProperty<Viseme> visemeProperty() { return viseme; }
 

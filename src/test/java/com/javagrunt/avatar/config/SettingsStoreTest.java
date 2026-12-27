@@ -22,7 +22,7 @@ class SettingsStoreTest {
     @Test
     void settingsSurviveARestart() {
         SettingsStore store = new SettingsStore(directory.resolve("nested/settings.properties"));
-        FaceSignals neutral = new FaceSignals(3.5, -1, 0.25, 0.9, 0.8, 0.1, -0.1, null, 0, 0.2, -0.3, 0.1);
+        FaceSignals neutral = new FaceSignals(3.5, -1, 0.25, 0.9, 0.8, 0.1, -0.1, null, 0, 0.2, -0.3, 0.1, 0);
         AvatarState saved = new AvatarState();
         saved.glassesModeProperty().set(AccessoryMode.AUTO);
         saved.microphoneIdProperty().set("Mic: ünïcode = 1");

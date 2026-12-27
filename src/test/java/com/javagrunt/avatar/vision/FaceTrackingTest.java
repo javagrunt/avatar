@@ -85,6 +85,21 @@ class FaceTrackingTest {
     }
 
     @Test
+    void puckerFollowsTheLipScoresAndSurvivesMirroringAndCalibration() {
+        float[] scores = new float[52];
+        scores[38] = 0.02f;
+        assertEquals(0, FaceGeometry.signals(face(0, 0, 0), 0, scores).pucker(), "resting lips");
+        scores[38] = 0.3f;
+        double half = FaceGeometry.signals(face(0, 0, 0), 0, scores).pucker();
+        assertTrue(half > 0.3 && half < 0.7);
+        scores[38] = 0;
+        scores[32] = 0.9f;
+        FaceSignals funnel = FaceGeometry.signals(face(0, 0, 20), 0, scores);
+        assertEquals(1, funnel.pucker());
+        assertEquals(1, funnel.relativeTo(FaceSignals.NEUTRAL).mirrored().pucker());
+    }
+
+    @Test
     void cropRoundTripsThroughRotation() {
         FaceCrop crop = new FaceCrop(100, 50, 40, Math.PI / 2);
         assertArrayEquals(new double[] {100, 50}, crop.toFrame(0.5, 0.5), 1e-9);

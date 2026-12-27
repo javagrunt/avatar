@@ -49,7 +49,8 @@ final class ComicRenderer implements AvatarRenderer {
 
     @Override
     public void render(GraphicsContext g, AvatarState s, double size, double dt) {
-        mouth = mouth.blend(MouthShape.of(s.visemeProperty().get(), s.mouthOpenProperty().get()), MOUTH_ALPHA, dt);
+        mouth = mouth.blend(MouthShape.of(s.visemeProperty().get(), s.mouthOpenProperty().get(),
+                s.puckerProperty().get()), MOUTH_ALPHA, dt);
 
         Art.backdrop(g, s, size);
 

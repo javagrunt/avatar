@@ -44,6 +44,7 @@ public final class AvatarEngine implements AutoCloseable {
     private final EmaFilter gazeY = new EmaFilter(0);
     private final EmaFilter smile = new EmaFilter(0);
     private final EmaFilter mouth = new EmaFilter(0);
+    private final EmaFilter pucker = new EmaFilter(0);
 
     private final AccessoryDebouncer glasses = new AccessoryDebouncer();
 
@@ -175,6 +176,7 @@ public final class AvatarEngine implements AutoCloseable {
         state.visemeProperty().set(MouthSource.choose(test, seen, target.mouthOpen(), reading.viseme()));
         double open = test != null ? 0.8 : seen != null ? target.mouthOpen() : reading.mouthOpen();
         state.mouthOpenProperty().set(mouth.update(open, MOUTH_ALPHA, dt));
+        state.puckerProperty().set(pucker.update(test != null ? 0 : target.pucker(), MOUTH_ALPHA, dt));
     }
 
     @Override

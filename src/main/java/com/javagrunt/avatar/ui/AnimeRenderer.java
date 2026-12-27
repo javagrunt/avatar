@@ -49,6 +49,8 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final Color IRIS_DARK = Color.web("#2a1208");
     private static final Color IRIS_MID = Color.web("#7a3d17");
     private static final Color MOUTH = Color.web("#6b1f22");
+    private static final Color LIPS = Color.web("#8f4f3c");
+    private static final Color LIPS_LIGHT = Color.web("#b8735a");
     private static final Color TONGUE = Color.web("#dd7068");
     private static final Color TEETH = Color.web("#fffaf2");
     private static final Color SHIRT = Color.web("#fbf5e6");
@@ -77,7 +79,8 @@ final class AnimeRenderer implements AvatarRenderer {
         pitch = Art.limit(s.pitchProperty().get(), 25);
         roll = Art.limit(s.rollProperty().get(), 25);
         smile = RESTING_SMILE + (1 - RESTING_SMILE) * s.smileProperty().get();
-        mouth = mouth.blend(MouthShape.of(s.visemeProperty().get(), s.mouthOpenProperty().get()), MOUTH_ALPHA, dt);
+        mouth = mouth.blend(MouthShape.of(s.visemeProperty().get(), s.mouthOpenProperty().get(),
+                s.puckerProperty().get()), MOUTH_ALPHA, dt);
         chinX = CX + yaw * 0.55;
         chinY = CHIN_Y + pitch * 0.3 + mouth.opening() * 0.13;
         breath = (breath + dt * BREATHS_PER_SECOND) % 1;
@@ -546,27 +549,34 @@ final class AnimeRenderer implements AvatarRenderer {
         double w = m.halfWidth() * (0.86 + 0.2 * smile) * turnScale(CX);
         double x = turnX(CX) + yaw * 0.08;
         double y = MOUTH_Y + tiltY(0.8);
-        double corner = y - m.smile() * 0.35 - 7 * smile;
+        double p = m.pucker();
+        double corner = y - m.smile() * 0.35 - 7 * smile * (1 - p) + m.opening() * 0.28 * p;
+        if (p > 0.03) {
+            lips(g, x, y, w, m.opening(), p);
+        }
 
         g.setFill(SKIN_SHADE); // lower lip shadow
-        double under = y + m.opening() * 0.75 + 12;
+        double under = y + m.opening() * 0.75 + 12 + 12 * p;
         taper(g, x - 13, under, x, under + 5, x + 13, under, 3);
 
         if (m.opening() < 5) {
             g.setFill(LINE);
-            double dip = y + 3 + 7 * smile + m.opening();
+            double dip = y + 3 * (1 - p) + 7 * smile * (1 - p) + m.opening();
             taper(g, x - w, corner, x, dip, x + w, corner, 3.4);
+            if (p > 0.3) {
+                return;
+            }
             taper(g, x - w - 3, corner - 3, x - w - 1, corner + 2, x - w + 5, corner + 3, 1.6);
             taper(g, x + w + 3, corner - 3, x + w + 1, corner + 2, x + w - 5, corner + 3, 1.6);
             return;
         }
         double top = y - m.opening() * 0.22 - 2;
         double bottom = y + m.opening() * 0.78;
-        mouthPath(g, x, w, corner, top, bottom);
+        mouthPath(g, x, w, corner, top, bottom, p);
         g.setFill(MOUTH);
         g.fill();
         g.save();
-        mouthPath(g, x, w, corner, top, bottom);
+        mouthPath(g, x, w, corner, top, bottom, p);
         g.clip();
         double tongue = Math.max(m.tongueBack() * m.opening() * 0.4, 0);
         g.setFill(TONGUE);
@@ -594,18 +604,48 @@ final class AnimeRenderer implements AvatarRenderer {
             taper(g, x - w * 0.8, bottom - lip * 0.5, x, bottom - lip * 1.5, x + w * 0.8, bottom - lip * 0.5, 1.6);
         }
         g.restore();
-        mouthPath(g, x, w, corner, top, bottom);
+        mouthPath(g, x, w, corner, top, bottom, p);
         line(g, 3.2);
         g.stroke();
     }
 
-    private static void mouthPath(GraphicsContext g, double x, double w, double corner, double top, double bottom) {
+    /** Full rounded lips behind the opening, fading in as the mouth puckers. */
+    private static void lips(GraphicsContext g, double x, double y, double w, double opening, double p) {
+        double half = w + 12 * p;
+        double middle = y + opening * 0.28;
+        double top = y - opening * 0.22 - 2 - 13 * p;
+        double bottom = y + opening * 0.78 + 17 * p;
+        g.beginPath();
+        g.moveTo(x - half, middle);
+        g.bezierCurveTo(x - half, middle - 6, x - half * 0.55, top, x - half * 0.25, top);
+        g.quadraticCurveTo(x, top + 7, x + half * 0.25, top); // cupid's bow
+        g.bezierCurveTo(x + half * 0.55, top, x + half, middle - 6, x + half, middle);
+        g.bezierCurveTo(x + half, bottom + 1, x - half, bottom + 1, x - half, middle);
+        g.closePath();
+        g.setFill(LIPS.deriveColor(0, 1, 1, p));
+        g.fill();
+        g.setStroke(LINE.deriveColor(0, 1, 1, p));
+        g.setLineWidth(2.6);
+        g.stroke();
+        g.setFill(LIPS_LIGHT.deriveColor(0, 1, 1, p));
+        double shine = bottom - 7 * p;
+        taper(g, x - 3, shine, x + 4, shine + 1, x + 11, shine - 3, 2.4);
+        g.setFill(SKIN_SHADE.deriveColor(0, 1, 1, p)); // cheeks drawn in beside the lips
+        for (double side : new double[] {-1, 1}) {
+            taper(g, x + side * (half + 7), middle - 9, x + side * (half + 12), middle, x + side * (half + 7), middle + 9, 2.4);
+        }
+    }
+
+    private static void mouthPath(GraphicsContext g, double x, double w, double corner, double top, double bottom,
+                                  double round) {
         double upper = (top - 0.25 * corner) / 0.75;
         double lower = (bottom - 0.25 * corner) / 0.75;
         g.beginPath();
         g.moveTo(x - w, corner);
-        g.bezierCurveTo(x - w * 0.5, upper, x + w * 0.5, upper, x + w, corner);
-        g.bezierCurveTo(x + w * 0.8, lower, x - w * 0.8, lower, x - w, corner);
+        double wide = w * (0.5 + 0.5 * round); // at full width both curves make an ellipse
+        double low = w * (0.8 + 0.2 * round);
+        g.bezierCurveTo(x - wide, upper, x + wide, upper, x + w, corner);
+        g.bezierCurveTo(x + low, lower, x - low, lower, x - w, corner);
         g.closePath();
     }
 }

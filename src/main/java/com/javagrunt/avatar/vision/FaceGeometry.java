@@ -27,6 +27,8 @@ final class FaceGeometry {
     private static final int IRIS_SCREEN_LEFT = 468;
     private static final int IRIS_SCREEN_RIGHT = 473;
 
+    private static final int MOUTH_FUNNEL = 32;
+    private static final int MOUTH_PUCKER = 38;
     private static final int MOUTH_SMILE_LEFT = 44;
     private static final int MOUTH_SMILE_RIGHT = 45;
     private static final int BROW_DOWN_LEFT = 1;
@@ -41,6 +43,9 @@ final class FaceGeometry {
     /** Iris travel, as a share of eye width, that counts as looking all the way over. */
     private static final double GAZE_FULL_X = 0.25;
     private static final double GAZE_FULL_Y = 0.12;
+    /** On the user's camera the score rests below 0.02 and passes 0.2 when the lips narrow by a fifth. */
+    private static final double PUCKER_STARTS = 0.08;
+    private static final double PUCKER_FULL = 0.55;
     private static final double LIDS_SHUT_RATIO = 0.12;
     private static final double LIDS_OPEN_RATIO = 0.28;
 
@@ -72,7 +77,12 @@ final class FaceGeometry {
                 brow(scores[BROW_INNER_UP], scores[BROW_OUTER_UP_RIGHT], scores[BROW_DOWN_RIGHT]),
                 brow(scores[BROW_INNER_UP], scores[BROW_OUTER_UP_LEFT], scores[BROW_DOWN_LEFT]),
                 viseme(openRatio, mouthWidth / Math.max(1e-6, length(eyes))), open,
-                gaze[0], gaze[1], (scores[MOUTH_SMILE_LEFT] + scores[MOUTH_SMILE_RIGHT]) / 2);
+                gaze[0], gaze[1], (scores[MOUTH_SMILE_LEFT] + scores[MOUTH_SMILE_RIGHT]) / 2,
+                pucker(Math.max(scores[MOUTH_PUCKER], scores[MOUTH_FUNNEL])));
+    }
+
+    static double pucker(double score) {
+        return Math.clamp((score - PUCKER_STARTS) / (PUCKER_FULL - PUCKER_STARTS), 0.0, 1.0);
     }
 
     /** Average iris offset from the middle of each eye, along and across the line between its corners. */

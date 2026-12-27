@@ -1,7 +1,7 @@
 # JavaGrunt Avatar
 
 A 2D VTuber avatar for Twitch, written in plain JavaFX. It uses no VTubing SDK, Live2D or VRM runtime.
-A webcam drives the head, blinks, gaze, brows, smile and mouth, and your microphone fills in what the camera cannot see.
+A webcam drives the head, blinks, gaze, brows, smile, puckered lips and mouth, and your microphone fills in what the camera cannot see.
 It also runs without a camera, using made-up movement.
 
 ## Run
@@ -48,7 +48,7 @@ exit. Use `-Davatar.config=<file>` for a different file.
 |---|---|
 | Glasses | AUTO follows the detector (averaged, with hysteresis and a hold time). ON and OFF override it. |
 | Gain, Noise gate | Applied to the level before the viseme guess. Audio is never recorded. |
-| Test mouth | Holds one viseme. Live returns to the microphone. Not saved. |
+| Test mouth | Holds one viseme. `OO` is the rounded mouth in "cool". Live returns to the microphone. Not saved. |
 | Style | ANIME (default) or COMIC. |
 | Mirror | On: the avatar moves like your reflection. Off: it moves the way a camera sees you. |
 | Smoothing | EMA alpha per 60 Hz frame. Lower is steadier. |

@@ -10,6 +10,7 @@ import com.javagrunt.avatar.state.AccessoryDebouncer;
 import com.javagrunt.avatar.state.AvatarState;
 import com.javagrunt.avatar.state.EmaFilter;
 import com.javagrunt.avatar.state.FaceSignals;
+import com.javagrunt.avatar.state.MouthSource;
 import com.javagrunt.avatar.state.NeutralCalibrator;
 import com.javagrunt.avatar.state.Viseme;
 import com.javagrunt.avatar.vision.VisionPipeline;
@@ -84,7 +85,13 @@ public final class AvatarEngine implements AutoCloseable {
     }
 
     public void restartVision() {
-        vision.select(VisionSource.fromId(state.visionSourceProperty().get()), state.cameraDeviceProperty().get());
+        VisionSource source = VisionSource.fromId(state.visionSourceProperty().get());
+        calibrator.cancel();
+        state.calibrationStatusProperty().set("");
+        if (source == VisionSource.FFMPEG && state.neutralFaceProperty().get().equals(FaceSignals.NEUTRAL)) {
+            calibrateNeutralFace(); // everyone rests differently, so an uncalibrated face looks like a frown
+        }
+        vision.select(source, state.cameraDeviceProperty().get());
     }
 
     /** Starts averaging the user's resting face over the next second of tracking. */
@@ -127,7 +134,8 @@ public final class AvatarEngine implements AutoCloseable {
                 state.neutralFaceProperty().set(neutral);
                 state.calibrationStatusProperty().set("Calibrated");
             });
-            target = reading.face().relativeTo(state.neutralFaceProperty().get());
+            FaceSignals face = reading.face().relativeTo(state.neutralFaceProperty().get());
+            target = state.mirrorProperty().get() ? face.mirrored() : face;
         }
         long at = reading.nanoTime();
         state.glassesDetectedProperty().set(glasses.update(reading.accessories().glasses(), at));
@@ -156,11 +164,10 @@ public final class AvatarEngine implements AutoCloseable {
         state.peakDbProperty().set(reading.peakDb());
         state.gateOpenProperty().set(reading.gateOpen());
 
-        // Priority: test selector, then camera viseme, then the audio fallback.
         Viseme test = state.testVisemeProperty().get();
         Viseme seen = target.viseme();
-        state.visemeProperty().set(test != null ? test : seen != null ? seen : reading.viseme());
-        double open = test != null || seen != null ? 0.8 : reading.mouthOpen();
+        state.visemeProperty().set(MouthSource.choose(test, seen, target.mouthOpen(), reading.viseme()));
+        double open = test != null ? 0.8 : seen != null ? target.mouthOpen() : reading.mouthOpen();
         state.mouthOpenProperty().set(mouth.update(open, MOUTH_ALPHA, dt));
     }
 

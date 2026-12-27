@@ -15,6 +15,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -141,6 +142,9 @@ public final class SettingsStage {
         Button restart = new Button("Restart camera");
         restart.setOnAction(_ -> engine.restartVision());
 
+        CheckBox mirror = new CheckBox("Move like a mirror image");
+        mirror.selectedProperty().bindBidirectional(state.mirrorProperty());
+
         Button calibrate = new Button("Calibrate neutral face");
         calibrate.setOnAction(_ -> engine.calibrateNeutralFace());
         Button reset = new Button("Reset");
@@ -152,6 +156,7 @@ public final class SettingsStage {
                 row("Source", source),
                 row("Camera", line(device, restart)),
                 status(state.visionStatusProperty()),
+                row("Mirror", mirror),
                 row("Smoothing", slider(state.smoothingAlphaProperty(), 0.02, 1, "%.2f"::formatted)),
                 hint("Lower alpha is steadier. Higher alpha reacts faster."),
                 row("Neutral", line(calibrate, reset)),

@@ -20,8 +20,8 @@ record MouthShape(double halfWidth, double opening, double smile, double upperTe
     static MouthShape of(Viseme viseme, double open) {
         return switch (viseme) {
             case CLOSED -> new MouthShape(42, 0, 13, 0, 0, 0, 0);
-            case A_O -> new MouthShape(44, 24 + 46 * open, 7, 11, 0, 0, 1);
-            case E_EE -> new MouthShape(54, 18 + 14 * open, 10, 12, 0, 0, 0.3);
+            case A_O -> new MouthShape(44, 10 + 62 * open, 7, 11, 0, 0, 1);
+            case E_EE -> new MouthShape(54, 10 + 26 * open, 10, 12, 0, 0, 0.3);
             case F_V -> new MouthShape(37, 16, 3, 11, 1, 0, 0);
             case TH -> new MouthShape(37, 26, 3, 8, 0, 1, 0);
         };

@@ -41,14 +41,14 @@ public final class FfmpegCameraFrameSource implements CameraFrameSource {
         String name = device == null ? "" : device.strip();
         List<String> input;
         if (os.contains("mac")) {
-            input = List.of("-f", "avfoundation", "-framerate", "30", "-video_size", "640x480",
+            input = List.of("-f", "avfoundation", "-framerate", "30", "-video_size", "1280x720",
                     "-i", (name.isEmpty() ? "0" : name) + ":none");
         } else if (os.contains("win")) {
             input = List.of("-f", "dshow", "-i", "video=" + name);
         } else {
             input = List.of("-f", "v4l2", "-i", name.isEmpty() ? "/dev/video0" : name);
         }
-        return new FfmpegCameraFrameSource(input, 640, 480);
+        return new FfmpegCameraFrameSource(input, 640, 360);
     }
 
     @Override
@@ -56,8 +56,9 @@ public final class FfmpegCameraFrameSource implements CameraFrameSource {
         List<String> command = new ArrayList<>(List.of(
                 System.getProperty("avatar.ffmpeg", "ffmpeg"), "-hide_banner", "-loglevel", "error", "-nostdin"));
         command.addAll(inputArguments);
-        command.addAll(List.of("-an", "-vf", "scale=" + width + ":" + height,
-                "-pix_fmt", "bgr24", "-f", "rawvideo", "-"));
+        // Without passthrough ffmpeg drops up to half the frames to keep a fixed output rate.
+        command.addAll(List.of("-an", "-vf", fit(),
+                "-fps_mode", "passthrough", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"));
         Process started = new ProcessBuilder(command).start();
         process = started;
         // An unread error stream would eventually fill its pipe and stall ffmpeg.
@@ -65,6 +66,11 @@ public final class FfmpegCameraFrameSource implements CameraFrameSource {
         if (closed) {
             started.destroy();
         }
+    }
+
+    /** Scales without distortion, padding cameras that are not 16:9. */
+    private String fit() {
+        return "scale=%1$d:%2$d:force_original_aspect_ratio=decrease,pad=%1$d:%2$d:-1:-1".formatted(width, height);
     }
 
     private void drainErrors(Process started) {

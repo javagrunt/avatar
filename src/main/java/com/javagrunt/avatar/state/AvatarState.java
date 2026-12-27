@@ -50,6 +50,7 @@ public final class AvatarState {
     private final DoubleProperty smoothingAlpha = new SimpleDoubleProperty(0.35);
     private final StringProperty visionSource = new SimpleStringProperty("SYNTHETIC");
     private final StringProperty cameraDevice = new SimpleStringProperty("");
+    private final BooleanProperty mirror = new SimpleBooleanProperty(true);
     private final ObjectProperty<FaceSignals> neutralFace = new SimpleObjectProperty<>(FaceSignals.NEUTRAL);
     private final ObjectProperty<Backdrop> backdrop = new SimpleObjectProperty<>(Backdrop.TRANSPARENT);
     private final DoubleProperty stageSize = new SimpleDoubleProperty(640);
@@ -75,7 +76,7 @@ public final class AvatarState {
     /** Everything the settings store writes to disk, for change tracking. */
     public Observable[] persistentProperties() {
         return new Observable[] {glassesMode, microphoneId, gainDb,
-                gateDb, smoothingAlpha, visionSource, cameraDevice, neutralFace, backdrop, stageSize, stageX, stageY};
+                gateDb, smoothingAlpha, visionSource, cameraDevice, mirror, neutralFace, backdrop, stageSize, stageX, stageY};
     }
 
     public DoubleProperty yawProperty() { return yaw; }
@@ -103,6 +104,7 @@ public final class AvatarState {
     public DoubleProperty smoothingAlphaProperty() { return smoothingAlpha; }
     public StringProperty visionSourceProperty() { return visionSource; }
     public StringProperty cameraDeviceProperty() { return cameraDevice; }
+    public BooleanProperty mirrorProperty() { return mirror; }
     public ObjectProperty<FaceSignals> neutralFaceProperty() { return neutralFace; }
     public ObjectProperty<Backdrop> backdropProperty() { return backdrop; }
     public DoubleProperty stageSizeProperty() { return stageSize; }

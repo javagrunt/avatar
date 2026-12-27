@@ -123,7 +123,8 @@ public final class VisionPipeline implements AutoCloseable {
                     long elapsed = System.nanoTime() - windowStart;
                     if (elapsed >= 1_000_000_000L) {
                         status = "%dx%d at %.0f fps, %s".formatted(
-                                frame.width(), frame.height(), frames * 1e9 / elapsed, note);
+                                frame.width(), frame.height(), frames * 1e9 / elapsed,
+                                reading.face() == null ? "no face in view" : note);
                         frames = 0;
                         windowStart = System.nanoTime();
                     }

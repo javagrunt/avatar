@@ -3,8 +3,7 @@ package com.javagrunt.avatar.vision;
 /**
  * The registry of camera, tracker and detector combinations offered in the settings window.
  *
- * <p>TODO: when a real {@link FaceTracker} or {@link AccessoryDetector} exists, return it from the
- * matching constant, or add a new constant for it.
+ * <p>To add another tracker or detector, return it from the matching constant or add a constant.
  */
 public enum VisionSource {
 
@@ -15,11 +14,21 @@ public enum VisionSource {
         }
     },
 
-    /** Real frames, still with synthetic tracking until a landmark model is plugged in. */
-    FFMPEG("Webcam via ffmpeg", "tracking is still synthetic") {
+    /** A real camera read through ffmpeg, tracked with the MediaPipe models. */
+    FFMPEG("Webcam face tracking", "tracking your face") {
         @Override
         CameraFrameSource createCamera(String device) {
             return FfmpegCameraFrameSource.webcam(device);
+        }
+
+        @Override
+        FaceTracker createFaceTracker() {
+            return new MediaPipeFaceTracker();
+        }
+
+        @Override
+        AccessoryDetector createAccessoryDetector() {
+            return _ -> AccessoryScores.NONE; // TODO: glasses classifier. Until then AUTO hides them.
         }
     };
 
@@ -34,11 +43,11 @@ public enum VisionSource {
     abstract CameraFrameSource createCamera(String device);
 
     FaceTracker createFaceTracker() {
-        return new SyntheticFaceTracker(); // TODO: landmark model
+        return new SyntheticFaceTracker();
     }
 
     AccessoryDetector createAccessoryDetector() {
-        return new SyntheticAccessoryDetector(); // TODO: accessory classifier
+        return new SyntheticAccessoryDetector();
     }
 
     String note() {

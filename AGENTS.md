@@ -12,7 +12,7 @@ Recorded from the user on 2026-12-26.
 - **Look:** a head-and-shoulders version of the user's comic portrait,
   `~/fun/dashaun/abstracts/images/coffeesoftwaredashaun.png`: flat shading, thin dark-brown lines, bald,
   black glasses, cream shirt with the Spring leaf. Compare changes to `AvatarRenderer` against it.
-- **Stack:** Java 25, OpenJFX 25, Maven, JUnit. Non-modular: never add `module-info.java`.
+- **Stack:** Java 25, OpenJFX 25, ONNX Runtime, Maven, JUnit, and the `ffmpeg` command for the webcam. Non-modular: never add `module-info.java`.
 
 ## Constraints
 
@@ -21,6 +21,9 @@ Recorded from the user on 2026-12-26.
 - Capture, audio analysis and inference stay off the JavaFX Application Thread. Workers publish
   immutable records; only `AvatarEngine` moves them into `AvatarState`.
 - Glasses are the only accessory. The user does not want hats, headphones or earbuds (2026-12-26).
+- Camera frames stay in memory. Never save, log or send them.
+- Do not replace the eyelid geometry in `FaceGeometry` with MediaPipe's blink scores: on the user's Facecam those
+  scores could not separate blinks from squints.
 - Accessory visibility is derived in `AvatarState`. Do not check modes in the renderer.
 - Keep the avatar window title stable, because OBS capture sources match on it.
 

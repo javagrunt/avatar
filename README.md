@@ -1,8 +1,8 @@
 # JavaGrunt Avatar
 
 A 2D VTuber avatar for Twitch, written in plain JavaFX. It uses no VTubing SDK, Live2D or VRM runtime.
-Your microphone moves the mouth. Head movement, blinks and accessory detection are synthetic until a
-real tracker is plugged in (see [Plugging in real tracking](#plugging-in-real-tracking)).
+A webcam drives the head, blinks, brows and mouth, and your microphone fills in what the camera cannot see.
+It also runs without a camera, using made-up movement.
 
 ## Run
 
@@ -20,8 +20,10 @@ The jar contains JavaFX natives for the machine that built it. To build for anot
 The JAR prints "Unsupported JavaFX configuration: classes were loaded from 'unnamed module'". That is
 expected for any shaded JavaFX jar and is harmless.
 
-On macOS, allow microphone access for the app that starts Java (Terminal, iTerm or your IDE) under
-System Settings > Privacy & Security > Microphone. Without it the settings window reports
+Face tracking needs the `ffmpeg` command on the PATH (`brew install ffmpeg`).
+
+On macOS, allow camera and microphone access for the app that starts Java (Terminal, iTerm or your IDE) under
+System Settings > Privacy & Security. Without microphone access the settings window reports
 "Only silence received". A muted mixer channel or an idle virtual device causes the same message, so
 check the selected input too.
 
@@ -36,8 +38,8 @@ avatar window quits the app; closing the settings window only hides it.
 
 ## Settings
 
-The avatar starts with glasses on, like the portrait it is drawn from. AUTO follows a synthetic detector for
-now, so on AUTO the glasses come and go by themselves.
+The avatar starts with glasses on, like the portrait it is drawn from. Nothing detects real glasses yet, so AUTO
+hides them with a webcam and toggles them at random without one.
 
 Settings are saved to `~/.javagrunt-avatar/settings.properties` one second after a change and again on
 exit. Use `-Davatar.config=<file>` for a different file.
@@ -47,8 +49,25 @@ exit. Use `-Davatar.config=<file>` for a different file.
 | Glasses | AUTO follows the detector (averaged, with hysteresis and a hold time). ON and OFF override it. |
 | Gain, Noise gate | Applied to the level before the viseme guess. Audio is never recorded. |
 | Test mouth | Holds one viseme. Live returns to the microphone. Not saved. |
+| Mirror | On: the avatar moves like your reflection. Off: it moves the way a camera sees you. |
 | Smoothing | EMA alpha per 60 Hz frame. Lower is steadier. |
-| Calibrate neutral face | Uses the median of 30 tracker readings as your resting face. |
+| Calibrate neutral face | Uses the median of 30 tracker readings as your resting face. Runs by itself the first time a webcam is used. Repeat it after moving the camera. |
+
+## Face tracking
+
+1. In the settings window set Source to **Webcam face tracking**.
+2. Type the camera name in Camera, for example `Elgato Facecam 4K`, and press Return. On macOS
+   `ffmpeg -f avfoundation -list_devices true -i ""` lists the names. Linux takes a device path. Windows takes
+   a DirectShow name and requires one. An empty field uses the first camera on macOS and Linux.
+3. Look at the camera with a resting face for a second while it calibrates.
+
+Frames are analyzed in memory on this machine and thrown away. Nothing is saved or sent anywhere. The models
+are Google's MediaPipe Face Landmarker, bundled under the Apache License 2.0 (see
+[NOTICE](src/main/resources/com/javagrunt/avatar/vision/models/NOTICE.md)), and run on ONNX Runtime. ONNX
+Runtime has no Intel Mac build, so face tracking needs Apple silicon, Linux or Windows.
+
+The camera decides the mouth shape while it sees a face. F/V and TH come from the microphone, because teeth
+and tongue are hard to see. With no face in view, the microphone drives the mouth alone.
 
 ## How it fits together
 
@@ -73,22 +92,15 @@ Workers publish immutable records and never touch JavaFX. Only the JavaFX thread
 | `.config` | Properties persistence |
 | `.ui` | Avatar window, layer renderer, settings window |
 
-## Plugging in real tracking
+## Plugging in other tracking
 
-Search for `TODO` in the code. The three interfaces are in `.vision`:
+| Interface in `.vision` | Exists today |
+|---|---|
+| `CameraFrameSource` | Webcam through the `ffmpeg` command, and synthetic |
+| `FaceTracker` | MediaPipe on ONNX Runtime, and synthetic |
+| `AccessoryDetector` | Synthetic only. TODO: a glasses classifier |
 
-| Interface | Implement it with | Exists today |
-|---|---|---|
-| `CameraFrameSource` | Any webcam backend | Synthetic, and a webcam through the `ffmpeg` command |
-| `FaceTracker` | A landmark model (OpenCV, ONNX Runtime, or an external process) | Synthetic |
-| `AccessoryDetector` | An image classifier | Synthetic |
-
-Return your implementation from `VisionSource`, which also fills the Source menu. Return raw values:
-`AvatarEngine` does the smoothing, calibration and debounce. If a tracker sets `FaceSignals.viseme`,
-it takes over the mouth from the audio.
-
-For the ffmpeg webcam, the Camera field takes an avfoundation index or name on macOS, a device path on
-Linux, or a DirectShow name on Windows (required there). On macOS,
-`ffmpeg -f avfoundation -list_devices true -i ""` lists the choices.
+Return an implementation from `VisionSource`, which also fills the Source menu. Return raw values:
+`AvatarEngine` does the smoothing, calibration, mirroring and debounce.
 
 To change how the character looks, edit `AvatarPalette` for colors and `AvatarRenderer` for shapes.

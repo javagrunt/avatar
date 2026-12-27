@@ -49,8 +49,6 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final Color IRIS_DARK = Color.web("#2a1208");
     private static final Color IRIS_MID = Color.web("#7a3d17");
     private static final Color MOUTH = Color.web("#6b1f22");
-    private static final Color LIPS = Color.web("#8f4f3c");
-    private static final Color LIPS_LIGHT = Color.web("#b8735a");
     private static final Color TONGUE = Color.web("#dd7068");
     private static final Color TEETH = Color.web("#fffaf2");
     private static final Color SHIRT = Color.web("#fbf5e6");
@@ -552,17 +550,17 @@ final class AnimeRenderer implements AvatarRenderer {
         double p = m.pucker();
         double corner = y - m.smile() * 0.35 - 7 * smile * (1 - p) + m.opening() * 0.28 * p;
         if (p > 0.03) {
-            lips(g, x, y, w, m.opening(), p);
+            puckerCreases(g, x, y, w, m.opening(), p);
         }
 
         g.setFill(SKIN_SHADE); // lower lip shadow
-        double under = y + m.opening() * 0.75 + 12 + 12 * p;
+        double under = y + m.opening() * 0.75 + 12;
         taper(g, x - 13, under, x, under + 5, x + 13, under, 3);
 
         if (m.opening() < 5) {
             g.setFill(LINE);
             double dip = y + 3 * (1 - p) + 7 * smile * (1 - p) + m.opening();
-            taper(g, x - w, corner, x, dip, x + w, corner, 3.4);
+            taper(g, x - w, corner, x, dip, x + w, corner, 3.4 + 2.6 * p);
             if (p > 0.3) {
                 return;
             }
@@ -609,31 +607,17 @@ final class AnimeRenderer implements AvatarRenderer {
         g.stroke();
     }
 
-    /** Full rounded lips behind the opening, fading in as the mouth puckers. */
-    private static void lips(GraphicsContext g, double x, double y, double w, double opening, double p) {
-        double half = w + 12 * p;
+    /** Skin creases that show the lips pushing forward. Lips have no color or outline, which looks like lipstick. */
+    private static void puckerCreases(GraphicsContext g, double x, double y, double w, double opening, double p) {
         double middle = y + opening * 0.28;
-        double top = y - opening * 0.22 - 2 - 13 * p;
-        double bottom = y + opening * 0.78 + 17 * p;
-        g.beginPath();
-        g.moveTo(x - half, middle);
-        g.bezierCurveTo(x - half, middle - 6, x - half * 0.55, top, x - half * 0.25, top);
-        g.quadraticCurveTo(x, top + 7, x + half * 0.25, top); // cupid's bow
-        g.bezierCurveTo(x + half * 0.55, top, x + half, middle - 6, x + half, middle);
-        g.bezierCurveTo(x + half, bottom + 1, x - half, bottom + 1, x - half, middle);
-        g.closePath();
-        g.setFill(LIPS.deriveColor(0, 1, 1, p));
-        g.fill();
-        g.setStroke(LINE.deriveColor(0, 1, 1, p));
-        g.setLineWidth(2.6);
-        g.stroke();
-        g.setFill(LIPS_LIGHT.deriveColor(0, 1, 1, p));
-        double shine = bottom - 7 * p;
-        taper(g, x - 3, shine, x + 4, shine + 1, x + 11, shine - 3, 2.4);
-        g.setFill(SKIN_SHADE.deriveColor(0, 1, 1, p)); // cheeks drawn in beside the lips
+        double reach = 8 + opening * 0.25;
+        g.setFill(SKIN_SHADE.deriveColor(0, 1, 1, p));
         for (double side : new double[] {-1, 1}) {
-            taper(g, x + side * (half + 7), middle - 9, x + side * (half + 12), middle, x + side * (half + 7), middle + 9, 2.4);
+            double from = x + side * (w + 8);
+            taper(g, from, middle - reach, from + side * 6, middle, from, middle + reach, 3);
         }
+        double above = y - opening * 0.22 - 10;
+        taper(g, x - 6, above, x, above + 4, x + 6, above, 2.4);
     }
 
     private static void mouthPath(GraphicsContext g, double x, double w, double corner, double top, double bottom,

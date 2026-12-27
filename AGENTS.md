@@ -12,7 +12,8 @@ Recorded from the user on 2026-12-26.
 - **Look:** a head-and-shoulders version of the user's comic portrait,
   `~/fun/dashaun/abstracts/images/coffeesoftwaredashaun.png`: flat shading, thin dark-brown lines, bald,
   black glasses, cream shirt with the Spring leaf. The default is an anime version of it (`AnimeRenderer`);
-  It must read as masculine: square jaw, heavy straight brows, narrow eyes without lashes, thick neck, no blush
+  It must read as masculine: square jaw, heavy straight brows, narrow eyes without lashes, thick neck, no blush,
+  no lip color or lip outline
   (2026-12-26). `ComicRenderer` keeps the original style. Later, the user may want painted layers with a rig of our own.
 - **Stack:** Java 25, OpenJFX 25, ONNX Runtime, Maven, JUnit, and the `ffmpeg` command for the webcam. Non-modular: never add `module-info.java`.
 

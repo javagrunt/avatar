@@ -63,9 +63,10 @@ final class AvatarRenderer {
         g.scale(size / UNITS, size / UNITS);
         g.setLineCap(StrokeLineCap.ROUND);
         g.setLineJoin(StrokeLineJoin.ROUND);
-        body(g);
+        double roll = clampDegrees(s.rollProperty().get(), 25);
+        body(g, roll);
         g.translate(CX, NECK_Y);
-        g.rotate(clampDegrees(s.rollProperty().get(), 25));
+        g.rotate(roll);
         g.translate(-CX, -NECK_Y);
         for (Layer layer : headLayers) {
             g.save();
@@ -89,8 +90,8 @@ final class AvatarRenderer {
         g.setLineWidth(width);
     }
 
-    private void body(GraphicsContext g) {
-        neck(g);
+    private void body(GraphicsContext g, double roll) {
+        neck(g, roll);
         outline(g, 5);
         g.setFill(c.shirt());
         shirtPath(g);
@@ -132,26 +133,30 @@ final class AvatarRenderer {
         springLeaf(g, CX, 576, 50);
     }
 
-    private void neck(GraphicsContext g) {
+    private void neck(GraphicsContext g, double roll) {
         outline(g, 5);
         g.setFill(c.skin());
-        neckPath(g);
+        neckPath(g, roll);
         g.fill();
         g.save();
-        neckPath(g);
+        neckPath(g, roll);
         g.clip();
         g.setFill(c.skinShade()); // shadow cast by the jaw
         g.beginPath();
-        g.moveTo(230, 360);
-        g.lineTo(410, 360);
-        g.lineTo(410, 402);
-        g.bezierCurveTo(380, 446, 320, 462, 288, 470);
+        double[] left = leaning(190, 330, roll);
+        double[] right = leaning(450, 330, roll);
+        double[] jaw = leaning(410, 402, roll);
+        double[] throat = leaning(380, 446, roll);
+        g.moveTo(left[0], left[1]);
+        g.lineTo(right[0], right[1]);
+        g.lineTo(jaw[0], jaw[1]);
+        g.bezierCurveTo(throat[0], throat[1], 320, 462, 288, 470);
         g.lineTo(280, 520);
-        g.lineTo(230, 520);
+        g.lineTo(190, 520);
         g.closePath();
         g.fill();
         g.restore();
-        neckPath(g);
+        neckPath(g, roll);
         g.stroke();
         outline(g, 3);
         g.beginPath();
@@ -162,13 +167,27 @@ final class AvatarRenderer {
         g.stroke();
     }
 
-    private static void neckPath(GraphicsContext g) {
+    /** The top edge leans with the head and stays hidden behind the jaw; the collar end stays put. */
+    private static void neckPath(GraphicsContext g, double roll) {
+        double[] topLeft = leaning(258, 340, roll);
+        double[] topRight = leaning(382, 340, roll);
+        double[] sideLeft = leaning(251, 405, roll);
+        double[] sideRight = leaning(389, 405, roll);
         g.beginPath();
-        g.moveTo(250, 360);
-        g.bezierCurveTo(252, 410, 250, 440, 228, 462);
+        g.moveTo(topLeft[0], topLeft[1]);
+        g.bezierCurveTo(sideLeft[0], sideLeft[1], 250, 440, 228, 462);
         g.bezierCurveTo(270, 520, 370, 520, 412, 462);
-        g.bezierCurveTo(390, 440, 388, 410, 390, 360);
+        g.bezierCurveTo(390, 440, sideRight[0], sideRight[1], topRight[0], topRight[1]);
         g.closePath();
+    }
+
+    /** Where a point fixed to the head ends up when the head leans by {@code degrees}. */
+    private static double[] leaning(double x, double y, double degrees) {
+        double sin = Math.sin(Math.toRadians(degrees));
+        double cos = Math.cos(Math.toRadians(degrees));
+        double dx = x - CX;
+        double dy = y - NECK_Y;
+        return new double[] {CX + dx * cos - dy * sin, NECK_Y + dx * sin + dy * cos};
     }
 
     private static void shirtPath(GraphicsContext g) {

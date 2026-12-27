@@ -37,6 +37,7 @@ final class AnimeArm {
     private final double side;
     private final Joint shoulder;
     private ArmPose shape = ArmPose.DOWN;
+    private boolean clasped;
     private double clock;
     private double[] elbow;
     private double[] wrist;
@@ -53,12 +54,14 @@ final class AnimeArm {
         aim = rest[2];
     }
 
-    void update(ArmPose pose, HeadAnchor head, double dt) {
+    /** @param clasped both hands hold up the head, so they meet under the chin */
+    void update(ArmPose pose, boolean clasped, HeadAnchor head, double dt) {
         clock += dt;
         if (pose != ArmPose.DOWN) {
             shape = pose; // on the way down the hand keeps its last shape
         }
-        double[][] to = target(pose, head);
+        this.clasped = pose == ArmPose.DOWN ? this.clasped : clasped;
+        double[][] to = pose == ArmPose.HEAD_REST && clasped ? clasp(head) : target(pose, head);
         double a = EmaFilter.timeCorrected(MOVE_ALPHA, dt);
         elbow = mix(elbow, to[0], a);
         wrist = mix(wrist, to[1], a);
@@ -73,12 +76,22 @@ final class AnimeArm {
     private double[][] target(ArmPose pose, HeadAnchor head) {
         return switch (pose) {
             case DOWN -> new double[][] {at(246, 772), at(222, 990), {0, 1}};
-            case HEAD_SCRATCH -> reach(at(284, 384), head.at(CX + side * 62, 128), side * -0.97, 0.12, 140);
+            case HEAD_SCRATCH -> {
+                // Rubbing the back of the head: the wrist slides, the elbow follows a little.
+                double rub = Math.sin(clock * 2 * Math.PI * 2.4);
+                double[] hand = head.at(CX + side * 84, 214 + 9 * rub);
+                yield new double[][] {at(292, 372 + 4 * rub), {hand[0] + side * 44, hand[1] + 8}, {-side, -0.3}};
+            }
             case ADJUST_GLASSES -> reach(at(262, 660), head.at(CX + side * 138, 276), side * -0.42, -0.91, 142);
-            case HEAD_REST -> reach(at(206, 800), head.at(CX + side * 88, 372), side * -0.34, -0.94, 88);
+            case HEAD_REST -> reach(at(196, 800), head.at(CX + side * 74, 392), side * -0.2, -0.98, 58);
             case THUMBS_UP -> new double[][] {at(276, 690), at(236, 520), {0, -1}};
             case ARMS_WIDE -> new double[][] {at(366, 520), at(448, 392), {side * 0.55, -0.83}};
         };
+    }
+
+    private double[][] clasp(HeadAnchor head) {
+        double[] chin = head.at(CX, 424);
+        return new double[][] {at(204, 772), {chin[0] + side * 48, chin[1] + 58}, {side * -0.72, -0.7}};
     }
 
     private double[] at(double out, double y) {
@@ -134,7 +147,12 @@ final class AnimeArm {
         return new Joint[] {shoulder.shifted(0, 0, 1.03), between(shoulder, end, 0.46, 53)};
     }
 
-    // ---- forearm and hand, drawn in front of the head
+    // ---- forearm and hand
+
+    /** Hands that support or reach behind the head are drawn before it, so the head overlaps them. */
+    boolean behindHead() {
+        return shape == ArmPose.HEAD_SCRATCH || shape == ArmPose.HEAD_REST;
+    }
 
     void forearm(GraphicsContext g) {
         Joint start = new Joint(elbow[0], elbow[1], 36);
@@ -145,18 +163,9 @@ final class AnimeArm {
     }
 
     private void hand(GraphicsContext g) {
-        double itch = shape == ArmPose.HEAD_SCRATCH ? 6 * Math.sin(clock * 2 * Math.PI * 3.2) : 0;
         double nudge = shape == ArmPose.ADJUST_GLASSES ? 2.5 * Math.sin(clock * 2 * Math.PI * 1.1) : 0;
         switch (shape) {
-            case HEAD_SCRATCH -> {
-                merged(g, palm(), new Joint[][] {
-                        {p(66, -28, 13), p(104, -34, 12), p(134 + itch, -26, 10)},
-                        {p(70, -9, 13), p(114, -12, 12), p(148 + itch, -4, 10)},
-                        {p(70, 10, 13), p(110, 11, 12), p(144 + itch, 18, 10)},
-                        {p(62, 28, 12), p(96, 33, 11), p(124 + itch, 38, 9)},
-                        {p(26, 26, 15), p(58, 52, 12), p(86, 60, 10)}});
-                creases(g, -19, 1, 20);
-            }
+            case HEAD_SCRATCH -> merged(g, palm(), new Joint[0][]); // the fingers are out of sight
             case ADJUST_GLASSES -> {
                 merged(g, palm(), new Joint[][] {
                         {p(66, 24, 13), p(104, 30, 12), p(142 + nudge, 22, 9.5)},
@@ -166,9 +175,10 @@ final class AnimeArm {
                 }
             }
             case HEAD_REST -> {
-                merged(g, palm(), new Joint[][] {{p(26, 26, 15), p(60, 42, 13)}});
-                for (int i = 0; i < 4; i++) {
-                    single(g, p(56 - Math.abs(i - 1) * 3, 28 - i * 19, 14), p(82 - Math.abs(i - 1) * 4, 28 - i * 19, 14));
+                // The back of a relaxed fist. The knuckles are under the jaw.
+                merged(g, new Joint[] {p(-4, 0, 26), p(30, 0, 36), p(60, 0, 38)}, new Joint[0][]);
+                if (!clasped) {
+                    creases(g, 26, 50, -19, 0, 19);
                 }
             }
             case THUMBS_UP -> {
@@ -221,13 +231,30 @@ final class AnimeArm {
         fill(g, SKIN, -OUTLINE / 2, finger);
     }
 
-    private void creases(GraphicsContext g, double... across) {
+    /** Lines along the hand, between the fingers. */
+    private void creases(GraphicsContext g, double from, double to, double... across) {
         g.setStroke(LINE);
         g.setLineWidth(2.2);
         for (double b : across) {
-            Joint from = p(74, b, 0);
-            Joint to = p(112, b, 0);
-            g.strokeLine(from.x, from.y, to.x, to.y);
+            Joint start = p(from, b * 0.9, 0);
+            Joint end = p(to, b, 0);
+            g.strokeLine(start.x, start.y, end.x, end.y);
+        }
+    }
+
+    static boolean handsMeet(AnimeArm left, AnimeArm right) {
+        return left.clasped && right.clasped && left.shape == ArmPose.HEAD_REST && right.shape == ArmPose.HEAD_REST
+                && Math.hypot(left.wrist[0] - right.wrist[0], left.wrist[1] - right.wrist[1]) < 112;
+    }
+
+    /** Interlaced fingers over the place where the two hands meet. */
+    static void claspedFingers(GraphicsContext g, AnimeArm left, AnimeArm right) {
+        double x = (left.wrist[0] + right.wrist[0]) / 2;
+        double y = (left.wrist[1] + right.wrist[1]) / 2 - 24;
+        fill(g, SKIN, 0, new Joint(x - 22, y + 4, 27), new Joint(x + 22, y + 4, 27));
+        for (int i = 0; i < 4; i++) {
+            double fx = x - 33 + i * 20;
+            single(g, new Joint(fx + 9, y - 17, 10.5), new Joint(fx - 3, y + 21, 10.5));
         }
     }
 

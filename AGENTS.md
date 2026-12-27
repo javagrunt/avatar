@@ -29,7 +29,8 @@ Recorded from the user on 2026-12-26.
 - Do not replace the eyelid geometry in `FaceGeometry` with MediaPipe's blink scores: on the user's Facecam those
   scores could not separate blinks from squints.
 - Hands and pose run on alternate frames. All face and body models together must stay under 33 ms a frame.
-- `AnimeArm` draws the arms. Test every `ArmPose` after changing the body or head size.
+- `AnimeArm` draws the arms. Hands that scratch or hold up the head are drawn behind it; the user rejected versions with
+  them on top of the face. Test every `ArmPose` after changing the body or head size.
 - Accessory visibility is derived in `AvatarState`. Do not check modes in the renderer.
 - In canvas code, put transparency in the color. `setGlobalAlpha` inside a clip fades everything in the clip.
 - Keep the avatar window title stable, because OBS capture sources match on it.

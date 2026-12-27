@@ -41,6 +41,8 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final double ZOOM = 0.95;
     private static final double ZOOM_ARMS_WIDE = 0.55;
     private static final double ZOOM_ALPHA = 0.12;
+    /** Extra lean, in degrees, into a hand that holds up the head. */
+    private static final double REST_LEAN = 6;
     private static final double SEAT_TRAVEL = 230;
     private static final double MOUTH_ALPHA = 0.5;
     private static final double TRAIL_ALPHA = 0.07;
@@ -72,6 +74,7 @@ final class AnimeRenderer implements AvatarRenderer {
     private double trailYaw;
     private double trailRoll;
     private double zoom = ZOOM;
+    private double restLean;
     private final AnimeArm leftArm = new AnimeArm(-1);
     private final AnimeArm rightArm = new AnimeArm(1);
 
@@ -102,8 +105,12 @@ final class AnimeRenderer implements AvatarRenderer {
         ArmPose right = s.rightArmProperty().get();
         boolean wide = left == ArmPose.ARMS_WIDE || right == ArmPose.ARMS_WIDE;
         zoom += ((wide ? ZOOM_ARMS_WIDE : ZOOM) - zoom) * EmaFilter.timeCorrected(ZOOM_ALPHA, dt);
-        leftArm.update(left, this::onHead, dt);
-        rightArm.update(right, this::onHead, dt);
+        boolean clasped = left == ArmPose.HEAD_REST && right == ArmPose.HEAD_REST;
+        double lean = left == right ? 0 : left == ArmPose.HEAD_REST ? -REST_LEAN : right == ArmPose.HEAD_REST ? REST_LEAN : 0;
+        restLean += (lean - restLean) * EmaFilter.timeCorrected(ZOOM_ALPHA, dt);
+        roll = Art.limit(roll + restLean, 25);
+        leftArm.update(left, clasped, this::onHead, dt);
+        rightArm.update(right, clasped, this::onHead, dt);
 
         Art.backdrop(g, s, size);
         g.save();
@@ -125,6 +132,10 @@ final class AnimeRenderer implements AvatarRenderer {
         rightArm.upperArm(g);
         neck(g);
         shirt(g);
+        forearms(g, true);
+        if (AnimeArm.handsMeet(leftArm, rightArm)) {
+            AnimeArm.claspedFingers(g, leftArm, rightArm);
+        }
         g.save();
         g.translate(CX, NECK_Y);
         g.rotate(roll);
@@ -143,9 +154,16 @@ final class AnimeRenderer implements AvatarRenderer {
         brow(g, -1, s.leftBrowProperty().get());
         brow(g, 1, s.rightBrowProperty().get());
         g.restore();
-        leftArm.forearm(g);
-        rightArm.forearm(g);
+        forearms(g, false);
         g.restore();
+    }
+
+    private void forearms(GraphicsContext g, boolean behindHead) {
+        for (AnimeArm arm : new AnimeArm[] {leftArm, rightArm}) {
+            if (arm.behindHead() == behindHead) {
+                arm.forearm(g);
+            }
+        }
     }
 
     // ---- projection

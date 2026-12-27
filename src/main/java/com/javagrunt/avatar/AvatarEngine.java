@@ -40,6 +40,9 @@ public final class AvatarEngine implements AutoCloseable {
     private final EmaFilter rightEye = new EmaFilter(1);
     private final EmaFilter leftBrow = new EmaFilter(0);
     private final EmaFilter rightBrow = new EmaFilter(0);
+    private final EmaFilter gazeX = new EmaFilter(0);
+    private final EmaFilter gazeY = new EmaFilter(0);
+    private final EmaFilter smile = new EmaFilter(0);
     private final EmaFilter mouth = new EmaFilter(0);
 
     private final AccessoryDebouncer glasses = new AccessoryDebouncer();
@@ -150,6 +153,9 @@ public final class AvatarEngine implements AutoCloseable {
         state.rollProperty().set(roll.update(target.roll(), alpha, dt));
         state.leftBrowProperty().set(leftBrow.update(target.leftBrow(), alpha, dt));
         state.rightBrowProperty().set(rightBrow.update(target.rightBrow(), alpha, dt));
+        state.gazeXProperty().set(gazeX.update(target.gazeX(), alpha, dt));
+        state.gazeYProperty().set(gazeY.update(target.gazeY(), alpha, dt));
+        state.smileProperty().set(smile.update(target.smile(), alpha, dt));
         state.leftEyeOpenProperty().set(leftEye.update(target.leftEyeOpen(), eyeAlpha, dt));
         state.rightEyeOpenProperty().set(rightEye.update(target.rightEyeOpen(), eyeAlpha, dt));
     }

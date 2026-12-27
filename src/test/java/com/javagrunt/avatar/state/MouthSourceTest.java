@@ -22,7 +22,7 @@ class MouthSourceTest {
 
     @Test
     void mirroringSwapsSides() {
-        FaceSignals face = new FaceSignals(10, 5, 3, 1, 0, 0.5, -0.5, Viseme.A_O, 0.4);
-        assertEquals(new FaceSignals(-10, 5, -3, 0, 1, -0.5, 0.5, Viseme.A_O, 0.4), face.mirrored());
+        FaceSignals face = new FaceSignals(10, 5, 3, 1, 0, 0.5, -0.5, Viseme.A_O, 0.4, 0.3, 0.2, 1);
+        assertEquals(new FaceSignals(-10, 5, -3, 0, 1, -0.5, 0.5, Viseme.A_O, 0.4, -0.3, 0.2, 1), face.mirrored());
     }
 }

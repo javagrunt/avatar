@@ -25,6 +25,8 @@ class FaceTrackingTest {
             points[lids[0]] = new double[] {lids[2], -23.5, 0};
             points[lids[1]] = new double[] {lids[2], -16.5, 0};
         }
+        points[468] = new double[] {-30, -20, 0};
+        points[473] = new double[] {30, -20, 0};
         points[78] = new double[] {-22, 40, 0};
         points[308] = new double[] {22, 40, 0};
         points[13] = new double[] {0, 40 - lipGap / 2, 0};
@@ -58,6 +60,19 @@ class FaceTrackingTest {
         FaceSignals wink = FaceGeometry.signals(points, 0, new float[52]);
         assertEquals(1, wink.leftEyeOpen());
         assertEquals(0, wink.rightEyeOpen());
+    }
+
+    @Test
+    void gazeFollowsTheIris() {
+        double[][] points = face(0, 0, 0);
+        assertEquals(0, FaceGeometry.signals(points, 0, new float[52]).gazeX(), 1e-9);
+        points[468][0] += 2;
+        points[473][0] += 2;
+        points[468][1] += 1;
+        points[473][1] += 1;
+        FaceSignals looking = FaceGeometry.signals(points, 0, new float[52]);
+        assertEquals(0.4, looking.gazeX(), 1e-9);
+        assertTrue(looking.gazeY() > 0.3, "down is positive");
     }
 
     @Test

@@ -54,6 +54,7 @@ public final class SettingsStore {
         s.visionSourceProperty().set(p.getProperty("vision.source", "SYNTHETIC"));
         s.cameraDeviceProperty().set(p.getProperty("vision.device", ""));
         s.mirrorProperty().set(Boolean.parseBoolean(p.getProperty("vision.mirror", "true")));
+        readEnum(p, "avatar.style", s.styleProperty());
         readEnum(p, "stage.backdrop", s.backdropProperty());
         readDouble(p, "stage.size", s.stageSizeProperty(), 240, 1600);
         readDouble(p, "stage.x", s.stageXProperty(), -100_000, 100_000);
@@ -71,13 +72,14 @@ public final class SettingsStore {
         p.setProperty("vision.source", s.visionSourceProperty().get());
         p.setProperty("vision.device", s.cameraDeviceProperty().get());
         p.setProperty("vision.mirror", String.valueOf(s.mirrorProperty().get()));
+        p.setProperty("avatar.style", s.styleProperty().get().name());
         p.setProperty("stage.backdrop", s.backdropProperty().get().name());
         p.setProperty("stage.size", String.valueOf(s.stageSizeProperty().get()));
         p.setProperty("stage.x", String.valueOf(s.stageXProperty().get()));
         p.setProperty("stage.y", String.valueOf(s.stageYProperty().get()));
         FaceSignals n = s.neutralFaceProperty().get();
-        p.setProperty("face.neutral", "%s,%s,%s,%s,%s,%s,%s".formatted(n.yaw(), n.pitch(), n.roll(),
-                n.leftEyeOpen(), n.rightEyeOpen(), n.leftBrow(), n.rightBrow()));
+        p.setProperty("face.neutral", "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s".formatted(n.yaw(), n.pitch(), n.roll(),
+                n.leftEyeOpen(), n.rightEyeOpen(), n.leftBrow(), n.rightBrow(), n.gazeX(), n.gazeY(), n.smile()));
 
         // Write beside the target and move, so a crash cannot leave a half-written file.
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
@@ -124,14 +126,15 @@ public final class SettingsStore {
         }
         try {
             String[] v = text.split(",");
-            double[] n = new double[7];
+            double[] n = new double[10];
             for (int i = 0; i < n.length; i++) {
                 n[i] = Double.parseDouble(v[i]);
                 if (!Double.isFinite(n[i])) {
                     throw new NumberFormatException("not finite");
                 }
             }
-            target.set(new FaceSignals(n[0], n[1], n[2], n[3], n[4], n[5], n[6], null));
+            target.set(new FaceSignals(n[0], n[1], n[2], n[3], n[4], n[5], n[6], null, 0,
+                    n[7], n[8], n[9]));
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
             LOG.log(Level.WARNING, "Ignoring face.neutral={0}", text);
         }

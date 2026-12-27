@@ -1,5 +1,7 @@
 package com.javagrunt.avatar.ui;
 
+import java.util.Map;
+
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -13,6 +15,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import com.javagrunt.avatar.state.AvatarState;
+import com.javagrunt.avatar.state.AvatarStyle;
 
 /**
  * The window OBS captures: transparent, borderless, and with a fixed title so the capture source keeps
@@ -26,7 +29,9 @@ public final class AvatarStage {
     private final Stage stage;
     private final AvatarState state;
     private final Canvas canvas = new Canvas();
-    private final AvatarRenderer renderer = new AvatarRenderer(AvatarPalette.DEFAULT);
+    private final Map<AvatarStyle, AvatarRenderer> renderers = Map.of(
+            AvatarStyle.ANIME, new AnimeRenderer(),
+            AvatarStyle.COMIC, new ComicRenderer(ComicPalette.DEFAULT));
 
     private double grabX;
     private double grabY;
@@ -95,6 +100,6 @@ public final class AvatarStage {
     }
 
     public void render(double dtSeconds) {
-        renderer.render(canvas.getGraphicsContext2D(), state, canvas.getWidth(), dtSeconds);
+        renderers.get(state.styleProperty().get()).render(canvas.getGraphicsContext2D(), state, canvas.getWidth(), dtSeconds);
     }
 }

@@ -1,7 +1,7 @@
 # JavaGrunt Avatar
 
 A 2D VTuber avatar for Twitch, written in plain JavaFX. It uses no VTubing SDK, Live2D or VRM runtime.
-A webcam drives the head, blinks, brows and mouth, and your microphone fills in what the camera cannot see.
+A webcam drives the head, blinks, gaze, brows, smile and mouth, and your microphone fills in what the camera cannot see.
 It also runs without a camera, using made-up movement.
 
 ## Run
@@ -49,6 +49,7 @@ exit. Use `-Davatar.config=<file>` for a different file.
 | Glasses | AUTO follows the detector (averaged, with hysteresis and a hold time). ON and OFF override it. |
 | Gain, Noise gate | Applied to the level before the viseme guess. Audio is never recorded. |
 | Test mouth | Holds one viseme. Live returns to the microphone. Not saved. |
+| Style | ANIME (default) or COMIC. |
 | Mirror | On: the avatar moves like your reflection. Off: it moves the way a camera sees you. |
 | Smoothing | EMA alpha per 60 Hz frame. Lower is steadier. |
 | Calibrate neutral face | Uses the median of 30 tracker readings as your resting face. Runs by itself the first time a webcam is used. Repeat it after moving the camera. |
@@ -103,4 +104,7 @@ Workers publish immutable records and never touch JavaFX. Only the JavaFX thread
 Return an implementation from `VisionSource`, which also fills the Source menu. Return raw values:
 `AvatarEngine` does the smoothing, calibration, mirroring and debounce.
 
-To change how the character looks, edit `AvatarPalette` for colors and `AvatarRenderer` for shapes.
+The Style setting picks the artwork. `AnimeRenderer` draws the default anime look, with gaze, smile, breathing and a
+body that trails the head. `ComicRenderer` (colors in `ComicPalette`) draws the original comic look, which does not
+use gaze or smile. To add a style, implement `AvatarRenderer`, add it to `AvatarStyle`, and register it in
+`AvatarStage`.

@@ -28,7 +28,8 @@ public final class SyntheticFaceTracker implements FaceTracker {
                 5 * Math.sin(t * 0.37 + 2) + noise(0.4),
                 eyes, eyes,
                 brow + noise(0.05), brow * 0.8 + noise(0.05),
-                null));
+                null, 0,
+                0.6 * Math.sin(t * 0.8), 0.3 * Math.sin(t * 0.5), Math.max(0, Math.sin(t * 0.3))));
     }
 
     private double noise(double amount) {

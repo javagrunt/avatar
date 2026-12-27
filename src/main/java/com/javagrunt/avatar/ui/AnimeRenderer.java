@@ -1,0 +1,605 @@
+package com.javagrunt.avatar.ui;
+
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+
+import com.javagrunt.avatar.state.AvatarState;
+import com.javagrunt.avatar.state.EmaFilter;
+import com.javagrunt.avatar.state.Viseme;
+
+/**
+ * The anime look: hard-edged cel shadows, tapered lines and large detailed eyes. Face parts sit on an
+ * imaginary cylinder, so they slide and narrow as the head turns. Breathing and a trailing body keep the
+ * figure alive between expressions.
+ */
+final class AnimeRenderer implements AvatarRenderer {
+
+    private static final double CX = 320;
+    private static final double EYE_Y = 268;
+    private static final double EYE_DX = 57;
+    private static final double EYE_SCALE = 1.14;
+    private static final double NOSE_Y = 324;
+    private static final double MOUTH_Y = 361;
+    private static final double CHIN_Y = 412;
+    private static final double NECK_Y = 432;
+    /** Radius of the cylinder the face is wrapped around, and how strongly head turn rotates it. */
+    private static final double FACE_RADIUS = 150;
+    private static final double TURN = 0.45;
+    private static final double MOUTH_ALPHA = 0.5;
+    private static final double TRAIL_ALPHA = 0.07;
+    /** The character looks friendly even when the user's face is at rest. */
+    private static final double RESTING_SMILE = 0.2;
+    private static final double BREATHS_PER_SECOND = 0.24;
+
+    private static final Color LINE = Color.web("#24130c");
+    private static final Color SKIN = Color.web("#a87043");
+    private static final Color SKIN_SHADE = Color.web("#7f4c30");
+    private static final Color SKIN_LIGHT = Color.web("#c98f5c");
+    private static final Color SHINE = Color.web("#ffe9cf", 0.75);
+    private static final Color BLUSH = Color.web("#b8402f", 0.75);
+    private static final Color BROW = Color.web("#25140d");
+    private static final Color EYE_WHITE = Color.web("#fffaf2");
+    private static final Color EYE_SHADE = Color.web("#8d6f7c", 0.5);
+    private static final Color IRIS_DARK = Color.web("#2a1208");
+    private static final Color IRIS_MID = Color.web("#7a3d17");
+    private static final Color IRIS_GLOW = Color.web("#e39a45");
+    private static final Color MOUTH = Color.web("#6b1f22");
+    private static final Color TONGUE = Color.web("#dd7068");
+    private static final Color TEETH = Color.web("#fffaf2");
+    private static final Color SHIRT = Color.web("#fbf5e6");
+    private static final Color SHIRT_SHADE = Color.web("#cfc9cf");
+    private static final Color LEAF = Color.web("#5fb236");
+    private static final Color FRAME = Color.web("#17131a");
+    private static final Color LENS = Color.web("#dff1ff", 0.04);
+    private static final Color GLARE = Color.web("#ffffff", 0.42);
+
+    private MouthShape mouth = MouthShape.of(Viseme.CLOSED, 0);
+    private double breath;
+    private double trailYaw;
+    private double trailRoll;
+
+    // Pose of the frame being drawn.
+    private double yaw;
+    private double pitch;
+    private double roll;
+    private double smile;
+    private double chinX;
+    private double chinY;
+
+    @Override
+    public void render(GraphicsContext g, AvatarState s, double size, double dt) {
+        yaw = Art.limit(s.yawProperty().get(), 35);
+        pitch = Art.limit(s.pitchProperty().get(), 25);
+        roll = Art.limit(s.rollProperty().get(), 25);
+        smile = RESTING_SMILE + (1 - RESTING_SMILE) * s.smileProperty().get();
+        mouth = mouth.blend(MouthShape.of(s.visemeProperty().get(), s.mouthOpenProperty().get()), MOUTH_ALPHA, dt);
+        chinX = CX + yaw * 0.55;
+        chinY = CHIN_Y + pitch * 0.3 + mouth.opening() * 0.13;
+        breath = (breath + dt * BREATHS_PER_SECOND) % 1;
+        double follow = EmaFilter.timeCorrected(TRAIL_ALPHA, dt);
+        trailYaw += (yaw - trailYaw) * follow;
+        trailRoll += (roll - trailRoll) * follow;
+
+        Art.backdrop(g, s, size);
+        g.save();
+        g.scale(size / UNITS, size / UNITS);
+        g.setLineCap(StrokeLineCap.ROUND);
+        g.setLineJoin(StrokeLineJoin.ROUND);
+        // The whole figure sways from the waist, slower than the head.
+        g.translate(trailYaw * 0.35, 2.2 * Math.sin(breath * 2 * Math.PI));
+        g.translate(CX, 700);
+        g.rotate(trailRoll * 0.1);
+        g.translate(-CX, -700);
+
+        neck(g);
+        shirt(g);
+        g.translate(CX, NECK_Y);
+        g.rotate(roll);
+        g.translate(-CX, -NECK_Y);
+        ears(g);
+        head(g);
+        nose(g);
+        mouth(g);
+        eye(g, -1, s.leftEyeOpenProperty().get(), s.gazeXProperty().get(), s.gazeYProperty().get());
+        eye(g, 1, s.rightEyeOpenProperty().get(), s.gazeXProperty().get(), s.gazeYProperty().get());
+        if (s.glassesVisibleProperty().get()) {
+            glasses(g);
+        }
+        // Drawn over the frames, as anime does, so expressions stay readable.
+        brow(g, -1, s.leftBrowProperty().get());
+        brow(g, 1, s.rightBrowProperty().get());
+        g.restore();
+    }
+
+    // ---- projection
+
+    /** Screen x of a face point after head turn. */
+    private double turnX(double x) {
+        return CX + FACE_RADIUS * Math.sin(faceAngle(x));
+    }
+
+    /** How much a face part at x narrows after head turn. */
+    private double turnScale(double x) {
+        return Math.cos(faceAngle(x)) / Math.cos(Math.asin((x - CX) / FACE_RADIUS));
+    }
+
+    private double faceAngle(double x) {
+        return Math.asin((x - CX) / FACE_RADIUS) + Math.toRadians(yaw * TURN);
+    }
+
+    private double tiltY(double depth) {
+        return pitch * depth;
+    }
+
+    // ---- line work
+
+    /** A stroke that is thickest in the middle and comes to a point at both ends. */
+    private static void taper(GraphicsContext g, double x0, double y0, double cx, double cy, double x1, double y1,
+                              double width) {
+        double length = Math.max(1e-6, Math.hypot(x1 - x0, y1 - y0));
+        double nx = -(y1 - y0) / length * width;
+        double ny = (x1 - x0) / length * width;
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.quadraticCurveTo(cx + nx, cy + ny, x1, y1);
+        g.quadraticCurveTo(cx - nx, cy - ny, x0, y0);
+        g.closePath();
+        g.fill();
+    }
+
+    private static void line(GraphicsContext g, double width) {
+        g.setStroke(LINE);
+        g.setLineWidth(width);
+    }
+
+    // ---- body
+
+    private void neck(GraphicsContext g) {
+        g.setFill(SKIN);
+        neckPath(g);
+        g.fill();
+        g.save();
+        neckPath(g);
+        g.clip();
+        g.setFill(SKIN_SHADE); // hard shadow cast by the jaw, ending in a point
+        double[] left = lean(200, 330);
+        double[] right = lean(440, 330);
+        double[] jaw = lean(392, 408);
+        g.beginPath();
+        g.moveTo(left[0], left[1]);
+        g.lineTo(right[0], right[1]);
+        g.lineTo(jaw[0], jaw[1]);
+        g.quadraticCurveTo(362, 440, 330, 474);
+        g.quadraticCurveTo(304, 446, 262, 478);
+        g.lineTo(200, 520);
+        g.closePath();
+        g.fill();
+        g.setFill(LINE);
+        taper(g, 300, 470, 306, 486, 316, 496, 1.6); // collarbones
+        taper(g, 352, 466, 346, 484, 334, 496, 1.6);
+        g.restore();
+        neckPath(g);
+        line(g, 3.6);
+        g.stroke();
+    }
+
+    private double[] lean(double x, double y) {
+        return Art.leaning(x, y, CX, NECK_Y, roll);
+    }
+
+    /** The top edge leans with the head and stays hidden behind the jaw. */
+    private void neckPath(GraphicsContext g) {
+        double[] topLeft = lean(268, 340);
+        double[] topRight = lean(372, 340);
+        double[] sideLeft = lean(263, 406);
+        double[] sideRight = lean(377, 406);
+        g.beginPath();
+        g.moveTo(topLeft[0], topLeft[1]);
+        g.bezierCurveTo(sideLeft[0], sideLeft[1], 262, 442, 236, 466);
+        g.bezierCurveTo(272, 524, 368, 524, 404, 466);
+        g.bezierCurveTo(378, 442, sideRight[0], sideRight[1], topRight[0], topRight[1]);
+        g.closePath();
+    }
+
+    private void shirt(GraphicsContext g) {
+        g.setFill(SHIRT);
+        shirtPath(g);
+        g.fill();
+        g.save();
+        shirtPath(g);
+        g.clip();
+        g.setFill(SHIRT_SHADE);
+        g.beginPath(); // shaded shoulder
+        g.moveTo(10, 700);
+        g.lineTo(30, 480);
+        g.lineTo(150, 470);
+        g.bezierCurveTo(92, 520, 104, 556, 122, 590);
+        g.bezierCurveTo(134, 620, 138, 660, 136, 700);
+        g.closePath();
+        g.fill();
+        g.beginPath(); // shadow under the collar
+        g.moveTo(232, 462);
+        g.bezierCurveTo(270, 536, 372, 532, 410, 462);
+        g.bezierCurveTo(372, 510, 276, 512, 232, 462);
+        g.closePath();
+        g.fill();
+        fold(g, 196, 520, 226, 566, 206, 640, 16);
+        fold(g, 470, 512, 436, 548, 446, 604, 12);
+        fold(g, 536, 560, 508, 610, 520, 690, 14);
+        g.restore();
+
+        Art.springLeaf(g, CX, 578, 50, LEAF, SHIRT);
+        g.setFill(LINE);
+        taper(g, 114, 560, 132, 606, 128, 668, 2.4); // sleeve seams
+        taper(g, 526, 560, 508, 606, 512, 668, 2.4);
+        taper(g, 190, 516, 214, 556, 208, 604, 2);
+        taper(g, 470, 510, 446, 536, 446, 574, 2);
+        taper(g, 224, 474, CX, 556, 416, 474, 2.2); // collar rib
+        shirtPath(g);
+        line(g, 3.8);
+        g.stroke();
+    }
+
+    private static void fold(GraphicsContext g, double x0, double y0, double cx, double cy, double x1, double y1,
+                             double width) {
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.quadraticCurveTo(cx, cy, x1, y1);
+        g.quadraticCurveTo(cx - width * 1.6, cy, x0, y0);
+        g.closePath();
+        g.fill();
+    }
+
+    private static void shirtPath(GraphicsContext g) {
+        g.beginPath();
+        g.moveTo(240, 454);
+        g.bezierCurveTo(208, 476, 156, 480, 116, 494);
+        g.bezierCurveTo(60, 514, 40, 584, 28, 700);
+        g.lineTo(612, 700);
+        g.bezierCurveTo(600, 584, 580, 514, 524, 494);
+        g.bezierCurveTo(484, 480, 432, 476, 400, 454);
+        g.bezierCurveTo(372, 508, 268, 508, 240, 454);
+        g.closePath();
+    }
+
+    // ---- head
+
+    private void ears(GraphicsContext g) {
+        for (double side : new double[] {-1, 1}) {
+            g.save();
+            // The ear on the far side slips behind the head as it turns away.
+            g.translate(CX + side * 114 - yaw * 0.45, 280 - pitch * 0.35);
+            g.scale(side, 1);
+            g.setFill(side < 0 ? SKIN_SHADE : SKIN);
+            g.beginPath();
+            g.moveTo(-10, -26);
+            g.bezierCurveTo(6, -44, 27, -34, 24, -8);
+            g.bezierCurveTo(22, 12, 10, 34, -10, 34);
+            g.closePath();
+            g.fill();
+            line(g, 3.6);
+            g.stroke();
+            g.setFill(side < 0 ? LINE : SKIN_SHADE);
+            taper(g, 15, -22, -2, -14, 6, 10, 3.4);
+            g.restore();
+        }
+    }
+
+    private void headPath(GraphicsContext g) {
+        g.beginPath();
+        g.moveTo(CX, 84);
+        g.bezierCurveTo(396, 84, 438, 138, 438, 216);
+        g.bezierCurveTo(438, 258, 435, 290, 428, 314);
+        g.bezierCurveTo(422, 344, 404, 368, 382, 388);
+        g.bezierCurveTo(364, 403, chinX + 34, chinY, chinX + 9, chinY);
+        g.lineTo(chinX - 8, chinY);
+        g.bezierCurveTo(chinX - 34, chinY, 276, 403, 258, 388);
+        g.bezierCurveTo(236, 368, 218, 344, 212, 314);
+        g.bezierCurveTo(205, 290, 202, 258, 202, 216);
+        g.bezierCurveTo(202, 138, 244, 84, CX, 84);
+        g.closePath();
+    }
+
+    private void head(GraphicsContext g) {
+        g.setFill(SKIN);
+        headPath(g);
+        g.fill();
+        g.save();
+        headPath(g);
+        g.clip();
+
+        double t = yaw * 0.7; // the shadow edge follows the turn
+        g.setFill(SKIN_SHADE);
+        g.beginPath();
+        g.moveTo(180, 70);
+        g.lineTo(262, 78);
+        g.bezierCurveTo(222 + t, 124, 216 + t, 190, 222 + t, 236);
+        g.bezierCurveTo(216 + t, 270, 220 + t, 296, 232 + t, 318); // cheekbone
+        g.bezierCurveTo(236 + t, 352, 262 + t, 378, 300 + t * 0.5, chinY - 9);
+        g.quadraticCurveTo(350, chinY - 5, 392, 372);
+        g.lineTo(420, 440);
+        g.lineTo(180, 440);
+        g.closePath();
+        g.fill();
+
+        g.setFill(SKIN_LIGHT); // rim light on the lit side
+        g.beginPath();
+        g.moveTo(386, 98);
+        g.bezierCurveTo(440, 140, 446, 230, 432, 306);
+        g.bezierCurveTo(434, 230, 428, 150, 386, 98);
+        g.closePath();
+        g.fill();
+
+        g.setFill(SHINE); // glossy scalp highlight, split the way anime hair shine is
+        double sx = yaw * 0.5;
+        double sy = pitch * 0.5;
+        shine(g, 338 + sx, 118 + sy, 384 + sx, 136 + sy, 404 + sx, 176 + sy, 9);
+        shine(g, 407 + sx, 188 + sy, 411 + sx, 197 + sy, 412 + sx, 208 + sy, 5);
+
+        if (smile > RESTING_SMILE + 0.05) {
+            blush(g);
+        }
+        g.restore();
+        headPath(g);
+        line(g, 3.8);
+        g.stroke();
+    }
+
+    private static void shine(GraphicsContext g, double x0, double y0, double cx, double cy, double x1, double y1,
+                              double width) {
+        taper(g, x0, y0, cx, cy, x1, y1, width);
+    }
+
+    /** Slanted cheek lines that fade in with a smile. */
+    private void blush(GraphicsContext g) {
+        // Never use setGlobalAlpha inside a clip: JavaFX then fades everything drawn in it.
+        g.setFill(BLUSH.deriveColor(0, 1, 1, Math.min(1, (smile - RESTING_SMILE) * 1.6)));
+        for (double side : new double[] {-1, 1}) {
+            for (int i = -1; i <= 1; i++) {
+                double x = turnX(CX + side * 80 + i * 9);
+                double y = 325 + tiltY(0.6);
+                taper(g, x + 4, y - 7, x, y, x - 4, y + 7, 2.6);
+            }
+        }
+    }
+
+    private void nose(GraphicsContext g) {
+        double x = turnX(CX) + yaw * 0.28; // the tip sticks out further than the face
+        double y = NOSE_Y + tiltY(0.95);
+        g.setFill(SKIN_SHADE);
+        g.beginPath();
+        g.moveTo(x - 15, y - 1);
+        g.quadraticCurveTo(x - 2, y + 4, x + 14, y - 2);
+        g.lineTo(x + 1, y + 12);
+        g.closePath();
+        g.fill();
+        g.setFill(SKIN_LIGHT);
+        g.fillOval(x - 1, y - 16, 7, 9);
+        g.setFill(LINE);
+        taper(g, x - 19, y - 7, x - 22, y + 3, x - 12, y + 3, 2.2);
+        taper(g, x + 19, y - 7, x + 22, y + 3, x + 12, y + 3, 2.2);
+        taper(g, x - 7, y + 4, x, y + 8, x + 7, y + 3, 1.8);
+    }
+
+    // ---- eyes
+
+    /**
+     * Drawn in local coordinates with positive x toward the outer corner.
+     *
+     * @param side -1 for screen left, 1 for screen right
+     */
+    private void eye(GraphicsContext g, double side, double openness, double gazeX, double gazeY) {
+        double open = Math.clamp(openness, 0.0, 1.0);
+        double lower = open * (1 - 0.4 * smile); // cheeks push the lower lid up
+        double shut = 1 - open;
+        double happy = shut * smile; // eyes closed in a smile curve upward
+        double innerY = 6;
+        double outerY = -3 + 7 * shut;
+        double upInner = innerY - 34 * open + 12 * shut - 34 * happy;
+        double upOuter = innerY - 38 * open + 12 * shut - 34 * happy;
+
+        g.save();
+        g.translate(turnX(CX + side * EYE_DX), EYE_Y + tiltY(0.75));
+        g.scale(EYE_SCALE * side * turnScale(CX + side * EYE_DX), EYE_SCALE);
+
+        if (open > 0.08) {
+            g.save();
+            g.beginPath();
+            g.moveTo(-28, innerY);
+            g.bezierCurveTo(-20, upInner, 14, upOuter, 30, outerY);
+            g.bezierCurveTo(26, 10 + 14 * lower, -10, 12 + 16 * lower, -28, innerY);
+            g.closePath();
+            g.clip();
+            g.setFill(EYE_WHITE);
+            g.fillRect(-40, -50, 80, 100);
+            iris(g, side, gazeX * 11, gazeY * 7 - 2);
+            g.setFill(EYE_SHADE); // shadow of the lid on the eyeball
+            g.beginPath();
+            g.moveTo(-34, innerY);
+            g.bezierCurveTo(-20, upInner, 14, upOuter, 34, outerY);
+            g.lineTo(30, outerY + 5);
+            g.bezierCurveTo(14, upOuter + 9, -18, upInner + 9, -34, innerY + 5);
+            g.closePath();
+            g.fill();
+            g.restore();
+
+            g.setFill(LINE); // lower lash, outer half only
+            taper(g, 29, outerY + 3, 20, 10 + 12 * lower, -4, 10 + 11 * lower, 1.8);
+            g.setFill(SKIN_SHADE); // double eyelid
+            taper(g, -20, upInner * 0.62 - 3, 6, upOuter * 0.92 - 7, 31, outerY - 13, 2.2);
+        }
+
+        g.setFill(LINE); // upper lash: heavy, with a flick at the outer corner
+        g.beginPath();
+        g.moveTo(-30, innerY + 1);
+        g.bezierCurveTo(-21, upInner - 3, 13, upOuter - 9, 38, outerY - 7);
+        g.quadraticCurveTo(34, outerY - 1, 30, outerY + 4);
+        g.bezierCurveTo(14, upOuter + 3, -18, upInner + 3, -30, innerY + 1);
+        g.closePath();
+        g.fill();
+        g.restore();
+    }
+
+    private static void iris(GraphicsContext g, double side, double lookX, double lookY) {
+        double x = lookX * side; // the eye is mirrored, gaze is not
+        g.setFill(LINE);
+        g.fillOval(x - 17.5, lookY - 22, 35, 44);
+        g.setFill(new LinearGradient(0, lookY - 20, 0, lookY + 20, false, CycleMethod.NO_CYCLE,
+                new Stop(0, IRIS_DARK), new Stop(0.5, IRIS_MID), new Stop(1, IRIS_GLOW)));
+        g.fillOval(x - 15.5, lookY - 20, 31, 40);
+        g.setFill(IRIS_DARK);
+        g.fillOval(x - 7.5, lookY - 11, 15, 20);
+        // Light comes from the upper right for both eyes, so undo the mirroring.
+        double light = side;
+        g.setFill(Color.WHITE);
+        g.fillOval(x + light * 6 - 5.5, lookY - 14, 11, 13);
+        g.fillOval(x - light * 7 - 3, lookY + 6, 6, 6);
+        g.setFill(Color.web("#ffd89a", 0.7));
+        g.fillOval(x - 7, lookY + 12, 14, 5);
+    }
+
+    private void brow(GraphicsContext g, double side, double raise) {
+        double r = Math.clamp(raise, -1.0, 1.0);
+        double frown = Math.max(0, -r);
+        g.save();
+        g.translate(turnX(CX + side * EYE_DX), EYE_Y - 53 - 15 * r + tiltY(0.6));
+        g.scale(side * turnScale(CX + side * EYE_DX), 1);
+        g.setFill(BROW);
+        g.beginPath(); // blunt inner end, pointed outer end
+        g.moveTo(-28, 1 + 9 * frown);
+        g.quadraticCurveTo(4, -13 + 3 * frown, 37, 5);
+        g.quadraticCurveTo(6, -3 + 3 * frown, -26, 9 + 9 * frown);
+        g.closePath();
+        g.fill();
+        g.restore();
+    }
+
+    private void glasses(GraphicsContext g) {
+        double y = EYE_Y + 2 + tiltY(0.8);
+        g.setStroke(FRAME);
+        for (double side : new double[] {-1, 1}) {
+            double x = turnX(CX + side * EYE_DX);
+            double w = 45 * turnScale(CX + side * EYE_DX);
+            g.setLineWidth(5);
+            g.strokeLine(x + side * w, y - 20, CX + side * 113 - yaw * 0.4, y - 14 - pitch * 0.9);
+
+            lens(g, x, y, w);
+            g.setFill(LENS);
+            g.fill();
+            g.save();
+            lens(g, x, y, w);
+            g.clip();
+            g.setFill(GLARE); // two hard diagonal streaks in the upper right corner
+            streak(g, x + w * 0.62, y, 9);
+            streak(g, x + w * 0.92, y, 4);
+            g.restore();
+            lens(g, x, y, w);
+            g.setLineWidth(4.6);
+            g.stroke();
+            g.setLineWidth(8);
+            g.strokeLine(x - w + 5, y - 32, x + w - 5, y - 32);
+        }
+        double left = turnX(CX - EYE_DX) + 45 * turnScale(CX - EYE_DX);
+        double right = turnX(CX + EYE_DX) - 45 * turnScale(CX + EYE_DX);
+        g.setLineWidth(5);
+        g.beginPath();
+        g.moveTo(left, y - 16);
+        g.quadraticCurveTo((left + right) / 2, y - 25, right, y - 16);
+        g.stroke();
+    }
+
+    private static void streak(GraphicsContext g, double x, double y, double width) {
+        g.beginPath();
+        g.moveTo(x, y - 34);
+        g.lineTo(x + width, y - 34);
+        g.lineTo(x + width - 26, y + 6);
+        g.lineTo(x - 26, y + 6);
+        g.closePath();
+        g.fill();
+    }
+
+    private static void lens(GraphicsContext g, double x, double y, double w) {
+        g.beginPath();
+        g.moveTo(x - w, y - 32);
+        g.lineTo(x + w, y - 32);
+        g.bezierCurveTo(x + w, y + 4, x + w * 0.94, y + 34, x + w * 0.56, y + 34);
+        g.lineTo(x - w * 0.56, y + 34);
+        g.bezierCurveTo(x - w * 0.94, y + 34, x - w, y + 4, x - w, y - 32);
+        g.closePath();
+    }
+
+    // ---- mouth
+
+    private void mouth(GraphicsContext g) {
+        MouthShape m = mouth;
+        double w = m.halfWidth() * (0.72 + 0.2 * smile) * turnScale(CX);
+        double x = turnX(CX) + yaw * 0.08;
+        double y = MOUTH_Y + tiltY(0.8);
+        double corner = y - m.smile() * 0.35 - 9 * smile;
+
+        g.setFill(SKIN_SHADE); // lower lip shadow
+        double under = y + m.opening() * 0.75 + 12;
+        taper(g, x - 13, under, x, under + 5, x + 13, under, 3);
+
+        if (m.opening() < 5) {
+            g.setFill(LINE);
+            double dip = y + 4 + 9 * smile + m.opening();
+            taper(g, x - w, corner, x, dip, x + w, corner, 2.6);
+            taper(g, x - w - 3, corner - 3, x - w - 1, corner + 2, x - w + 5, corner + 3, 1.6);
+            taper(g, x + w + 3, corner - 3, x + w + 1, corner + 2, x + w - 5, corner + 3, 1.6);
+            return;
+        }
+        double top = y - m.opening() * 0.22 - 2;
+        double bottom = y + m.opening() * 0.78;
+        mouthPath(g, x, w, corner, top, bottom);
+        g.setFill(MOUTH);
+        g.fill();
+        g.save();
+        mouthPath(g, x, w, corner, top, bottom);
+        g.clip();
+        double tongue = Math.max(m.tongueBack() * m.opening() * 0.4, 0);
+        g.setFill(TONGUE);
+        g.fillOval(x - w * 0.7, bottom - tongue, w * 1.4, tongue * 2.4);
+        if (m.upperTeeth() > 0.5) {
+            g.setFill(TEETH);
+            g.beginPath();
+            g.moveTo(x - w, top - 20);
+            g.lineTo(x + w, top - 20);
+            g.lineTo(x + w * 0.86, corner + m.upperTeeth() * 0.8);
+            g.quadraticCurveTo(x, top + m.upperTeeth() * 1.3, x - w * 0.86, corner + m.upperTeeth() * 0.8);
+            g.closePath();
+            g.fill();
+        }
+        if (m.tongueOut() > 0.05) {
+            g.setFill(TONGUE);
+            double out = 15 * m.tongueOut();
+            g.fillRoundRect(x - 14, top + m.upperTeeth() * 0.8, 28, out, 18, 18);
+        }
+        if (m.lipTuck() > 0.05) {
+            g.setFill(SKIN); // the lower lip rides up to the teeth
+            double lip = 10 * m.lipTuck();
+            g.fillOval(x - w, bottom - lip, w * 2, lip * 2.4);
+            g.setFill(LINE);
+            taper(g, x - w * 0.8, bottom - lip * 0.5, x, bottom - lip * 1.5, x + w * 0.8, bottom - lip * 0.5, 1.6);
+        }
+        g.restore();
+        mouthPath(g, x, w, corner, top, bottom);
+        line(g, 3.2);
+        g.stroke();
+    }
+
+    private static void mouthPath(GraphicsContext g, double x, double w, double corner, double top, double bottom) {
+        double upper = (top - 0.25 * corner) / 0.75;
+        double lower = (bottom - 0.25 * corner) / 0.75;
+        g.beginPath();
+        g.moveTo(x - w, corner);
+        g.bezierCurveTo(x - w * 0.5, upper, x + w * 0.5, upper, x + w, corner);
+        g.bezierCurveTo(x + w * 0.8, lower, x - w * 0.8, lower, x - w, corner);
+        g.closePath();
+    }
+}

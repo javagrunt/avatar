@@ -35,6 +35,7 @@ import com.javagrunt.avatar.AvatarEngine;
 import com.javagrunt.avatar.audio.MicrophoneDevice;
 import com.javagrunt.avatar.state.AccessoryMode;
 import com.javagrunt.avatar.state.AvatarState;
+import com.javagrunt.avatar.state.AvatarStyle;
 import com.javagrunt.avatar.state.Backdrop;
 import com.javagrunt.avatar.state.Viseme;
 import com.javagrunt.avatar.vision.VisionSource;
@@ -164,10 +165,14 @@ public final class SettingsStage {
     }
 
     private Node avatarWindow() {
+        ComboBox<AvatarStyle> style = new ComboBox<>();
+        style.getItems().setAll(AvatarStyle.values());
+        style.valueProperty().bindBidirectional(state.styleProperty());
         ComboBox<Backdrop> backdrop = new ComboBox<>();
         backdrop.getItems().setAll(Backdrop.values());
         backdrop.valueProperty().bindBidirectional(state.backdropProperty());
         return section("Avatar window",
+                row("Style", style),
                 row("Size", slider(state.stageSizeProperty(), 240, 1200, "%.0f px"::formatted)),
                 row("Background", backdrop),
                 hint("Use green or magenta with a chroma key filter if OBS shows black behind the avatar."));

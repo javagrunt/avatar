@@ -45,7 +45,8 @@ public final class NeutralCalibrator {
         FaceSignals neutral = new FaceSignals(
                 median(FaceSignals::yaw), median(FaceSignals::pitch), median(FaceSignals::roll),
                 median(FaceSignals::leftEyeOpen), median(FaceSignals::rightEyeOpen),
-                median(FaceSignals::leftBrow), median(FaceSignals::rightBrow), null);
+                median(FaceSignals::leftBrow), median(FaceSignals::rightBrow), null, 0,
+                median(FaceSignals::gazeX), median(FaceSignals::gazeY), median(FaceSignals::smile));
         cancel();
         return Optional.of(neutral);
     }

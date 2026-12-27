@@ -30,6 +30,9 @@ public final class AvatarState {
     private final DoubleProperty rightEyeOpen = new SimpleDoubleProperty(1);
     private final DoubleProperty leftBrow = new SimpleDoubleProperty(0);
     private final DoubleProperty rightBrow = new SimpleDoubleProperty(0);
+    private final DoubleProperty gazeX = new SimpleDoubleProperty(0);
+    private final DoubleProperty gazeY = new SimpleDoubleProperty(0);
+    private final DoubleProperty smile = new SimpleDoubleProperty(0);
     private final DoubleProperty mouthOpen = new SimpleDoubleProperty(0);
     private final ObjectProperty<Viseme> viseme = new SimpleObjectProperty<>(Viseme.CLOSED);
 
@@ -52,6 +55,7 @@ public final class AvatarState {
     private final StringProperty cameraDevice = new SimpleStringProperty("");
     private final BooleanProperty mirror = new SimpleBooleanProperty(true);
     private final ObjectProperty<FaceSignals> neutralFace = new SimpleObjectProperty<>(FaceSignals.NEUTRAL);
+    private final ObjectProperty<AvatarStyle> style = new SimpleObjectProperty<>(AvatarStyle.ANIME);
     private final ObjectProperty<Backdrop> backdrop = new SimpleObjectProperty<>(Backdrop.TRANSPARENT);
     private final DoubleProperty stageSize = new SimpleDoubleProperty(640);
     private final DoubleProperty stageX = new SimpleDoubleProperty(Double.NaN);
@@ -76,7 +80,7 @@ public final class AvatarState {
     /** Everything the settings store writes to disk, for change tracking. */
     public Observable[] persistentProperties() {
         return new Observable[] {glassesMode, microphoneId, gainDb,
-                gateDb, smoothingAlpha, visionSource, cameraDevice, mirror, neutralFace, backdrop, stageSize, stageX, stageY};
+                gateDb, smoothingAlpha, visionSource, cameraDevice, mirror, neutralFace, style, backdrop, stageSize, stageX, stageY};
     }
 
     public DoubleProperty yawProperty() { return yaw; }
@@ -86,6 +90,9 @@ public final class AvatarState {
     public DoubleProperty rightEyeOpenProperty() { return rightEyeOpen; }
     public DoubleProperty leftBrowProperty() { return leftBrow; }
     public DoubleProperty rightBrowProperty() { return rightBrow; }
+    public DoubleProperty gazeXProperty() { return gazeX; }
+    public DoubleProperty gazeYProperty() { return gazeY; }
+    public DoubleProperty smileProperty() { return smile; }
     public DoubleProperty mouthOpenProperty() { return mouthOpen; }
     public ObjectProperty<Viseme> visemeProperty() { return viseme; }
 
@@ -106,6 +113,7 @@ public final class AvatarState {
     public StringProperty cameraDeviceProperty() { return cameraDevice; }
     public BooleanProperty mirrorProperty() { return mirror; }
     public ObjectProperty<FaceSignals> neutralFaceProperty() { return neutralFace; }
+    public ObjectProperty<AvatarStyle> styleProperty() { return style; }
     public ObjectProperty<Backdrop> backdropProperty() { return backdrop; }
     public DoubleProperty stageSizeProperty() { return stageSize; }
     public DoubleProperty stageXProperty() { return stageX; }

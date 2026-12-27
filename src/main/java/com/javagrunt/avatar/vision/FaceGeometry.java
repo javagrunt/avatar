@@ -24,6 +24,11 @@ final class FaceGeometry {
     private static final int[] LIDS_SCREEN_LEFT = {33, 133, 159, 145};
     private static final int[] LIDS_SCREEN_RIGHT = {263, 362, 386, 374};
 
+    private static final int IRIS_SCREEN_LEFT = 468;
+    private static final int IRIS_SCREEN_RIGHT = 473;
+
+    private static final int MOUTH_SMILE_LEFT = 44;
+    private static final int MOUTH_SMILE_RIGHT = 45;
     private static final int BROW_DOWN_LEFT = 1;
     private static final int BROW_DOWN_RIGHT = 2;
     private static final int BROW_INNER_UP = 3;
@@ -33,6 +38,9 @@ final class FaceGeometry {
     private static final double LIPS_CLOSED_RATIO = 0.08;
     private static final double LIPS_FULLY_OPEN_RATIO = 0.7;
     private static final double WIDE_MOUTH_RATIO = 0.62;
+    /** Iris travel, as a share of eye width, that counts as looking all the way over. */
+    private static final double GAZE_FULL_X = 0.25;
+    private static final double GAZE_FULL_Y = 0.12;
     private static final double LIDS_SHUT_RATIO = 0.12;
     private static final double LIDS_OPEN_RATIO = 0.28;
 
@@ -54,6 +62,8 @@ final class FaceGeometry {
         double openRatio = lipGap / mouthWidth;
         double open = Math.clamp((openRatio - LIPS_CLOSED_RATIO) / (LIPS_FULLY_OPEN_RATIO - LIPS_CLOSED_RATIO), 0.0, 1.0);
 
+        double[] gaze = gaze(points);
+
         return new FaceSignals(
                 Math.toDegrees(Math.atan2(across[2], Math.hypot(across[0], across[1]))),
                 Math.toDegrees(Math.atan2(down[2], Math.hypot(down[0], down[1]))),
@@ -61,7 +71,24 @@ final class FaceGeometry {
                 eyeOpen(points, LIDS_SCREEN_LEFT), eyeOpen(points, LIDS_SCREEN_RIGHT),
                 brow(scores[BROW_INNER_UP], scores[BROW_OUTER_UP_RIGHT], scores[BROW_DOWN_RIGHT]),
                 brow(scores[BROW_INNER_UP], scores[BROW_OUTER_UP_LEFT], scores[BROW_DOWN_LEFT]),
-                viseme(openRatio, mouthWidth / Math.max(1e-6, length(eyes))), open);
+                viseme(openRatio, mouthWidth / Math.max(1e-6, length(eyes))), open,
+                gaze[0], gaze[1], (scores[MOUTH_SMILE_LEFT] + scores[MOUTH_SMILE_RIGHT]) / 2);
+    }
+
+    /** Average iris offset from the middle of each eye, along and across the line between its corners. */
+    private static double[] gaze(double[][] points) {
+        double along = 0;
+        double across = 0;
+        // Corners in screen order, left to right.
+        for (int[] eye : new int[][] {{33, 133, IRIS_SCREEN_LEFT}, {362, 263, IRIS_SCREEN_RIGHT}}) {
+            double[] line = minus(points[eye[1]], points[eye[0]]);
+            double width = Math.max(1e-6, Math.hypot(line[0], line[1]));
+            double x = points[eye[2]][0] - (points[eye[0]][0] + points[eye[1]][0]) / 2;
+            double y = points[eye[2]][1] - (points[eye[0]][1] + points[eye[1]][1]) / 2;
+            along += (x * line[0] + y * line[1]) / (width * width) / 2;
+            across += (y * line[0] - x * line[1]) / (width * width) / 2;
+        }
+        return new double[] {Math.clamp(along / GAZE_FULL_X, -1.0, 1.0), Math.clamp(across / GAZE_FULL_Y, -1.0, 1.0)};
     }
 
     static Viseme viseme(double openRatio, double widthRatio) {

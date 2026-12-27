@@ -11,7 +11,8 @@ Recorded from the user on 2026-12-26.
 - **Autonomy:** full. Agents may edit, commit, create the GitHub repository and push without asking.
 - **Look:** a head-and-shoulders version of the user's comic portrait,
   `~/fun/dashaun/abstracts/images/coffeesoftwaredashaun.png`: flat shading, thin dark-brown lines, bald,
-  black glasses, cream shirt with the Spring leaf. Compare changes to `AvatarRenderer` against it.
+  black glasses, cream shirt with the Spring leaf. The default is an anime version of it (`AnimeRenderer`);
+  `ComicRenderer` keeps the original style. Later, the user may want painted layers with a rig of our own.
 - **Stack:** Java 25, OpenJFX 25, ONNX Runtime, Maven, JUnit, and the `ffmpeg` command for the webcam. Non-modular: never add `module-info.java`.
 
 ## Constraints
@@ -25,6 +26,7 @@ Recorded from the user on 2026-12-26.
 - Do not replace the eyelid geometry in `FaceGeometry` with MediaPipe's blink scores: on the user's Facecam those
   scores could not separate blinks from squints.
 - Accessory visibility is derived in `AvatarState`. Do not check modes in the renderer.
+- In canvas code, put transparency in the color. `setGlobalAlpha` inside a clip fades everything in the clip.
 - Keep the avatar window title stable, because OBS capture sources match on it.
 
 ## Checks

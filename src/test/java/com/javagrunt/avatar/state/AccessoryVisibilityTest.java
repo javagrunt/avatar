@@ -11,6 +11,7 @@ class AccessoryVisibilityTest {
 
     @Test
     void headphonesSuppressEarbudsHoweverTheyWereTurnedOn() {
+        state.headphonesModeProperty().set(AccessoryMode.AUTO);
         state.earbudsEnabledProperty().set(true);
         assertTrue(state.earbudsVisibleProperty().get());
 
@@ -27,6 +28,10 @@ class AccessoryVisibilityTest {
 
     @Test
     void manualModesOverrideTheDetector() {
+        state.glassesModeProperty().set(AccessoryMode.OFF);
+        state.glassesDetectedProperty().set(true);
+        assertFalse(state.glassesVisibleProperty().get());
+        state.glassesDetectedProperty().set(false);
         state.glassesModeProperty().set(AccessoryMode.ON);
         assertTrue(state.glassesVisibleProperty().get());
         state.hatDetectedProperty().set(true);

@@ -36,6 +36,9 @@ avatar window quits the app; closing the settings window only hides it.
 
 ## Settings
 
+The avatar starts out like the portrait it is drawn from: glasses on, hat and headphones off. AUTO follows a
+synthetic detector for now, so accessories set to AUTO come and go by themselves.
+
 Settings are saved to `~/.javagrunt-avatar/settings.properties` one second after a change and again on
 exit. Use `-Davatar.config=<file>` for a different file.
 

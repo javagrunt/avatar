@@ -44,10 +44,10 @@ public final class AvatarState {
     private final BooleanProperty hatDetected = new SimpleBooleanProperty(false);
     private final BooleanProperty headphonesDetected = new SimpleBooleanProperty(false);
 
-    // User settings (persisted).
-    private final ObjectProperty<AccessoryMode> glassesMode = new SimpleObjectProperty<>(AccessoryMode.AUTO);
-    private final ObjectProperty<AccessoryMode> hatMode = new SimpleObjectProperty<>(AccessoryMode.AUTO);
-    private final ObjectProperty<AccessoryMode> headphonesMode = new SimpleObjectProperty<>(AccessoryMode.AUTO);
+    // User settings (persisted). The accessory defaults match the portrait the avatar is drawn from.
+    private final ObjectProperty<AccessoryMode> glassesMode = new SimpleObjectProperty<>(AccessoryMode.ON);
+    private final ObjectProperty<AccessoryMode> hatMode = new SimpleObjectProperty<>(AccessoryMode.OFF);
+    private final ObjectProperty<AccessoryMode> headphonesMode = new SimpleObjectProperty<>(AccessoryMode.OFF);
     private final BooleanProperty earbudsEnabled = new SimpleBooleanProperty(false);
     private final StringProperty microphoneId = new SimpleStringProperty("");
     private final DoubleProperty gainDb = new SimpleDoubleProperty(6);

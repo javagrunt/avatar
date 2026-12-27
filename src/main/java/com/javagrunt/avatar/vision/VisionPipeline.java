@@ -7,6 +7,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import com.javagrunt.avatar.state.FaceSignals;
+
 /**
  * Runs camera capture and inference on two separate threads. A slow model only ever sees the newest
  * frame, so latency does not build up. The UI polls {@link #latest()}.
@@ -21,7 +23,13 @@ public final class VisionPipeline implements AutoCloseable {
 
     private volatile VisionReading latest;
     private volatile String status = "Camera off";
+    private volatile boolean gestures = true;
     private Session session;
+
+    /** Turns hand and body tracking on or off without restarting the camera. */
+    public void setGestures(boolean on) {
+        gestures = on;
+    }
 
     /** The newest reading, or null before the first one. */
     public VisionReading latest() {
@@ -34,15 +42,16 @@ public final class VisionPipeline implements AutoCloseable {
 
     /** Switches source. Returns immediately; the camera opens on the capture thread. */
     public synchronized void select(VisionSource source, String device) {
-        select(source.createCamera(device), source.createFaceTracker(), source.createAccessoryDetector(),
+        select(source.createCamera(device), source.createFaceTracker(), source.createBodyTracker(), source.createAccessoryDetector(),
                 source.note());
     }
 
-    synchronized void select(CameraFrameSource camera, FaceTracker tracker, AccessoryDetector detector, String note) {
+    synchronized void select(CameraFrameSource camera, FaceTracker tracker, BodyTracker body, AccessoryDetector detector,
+                             String note) {
         if (session != null) {
             session.cancel();
         }
-        session = new Session(camera, tracker, detector, note);
+        session = new Session(camera, tracker, body, detector, note);
         captureExecutor.execute(session::capture);
         inferenceExecutor.execute(session::infer);
     }
@@ -60,14 +69,16 @@ public final class VisionPipeline implements AutoCloseable {
 
         private final CameraFrameSource camera;
         private final FaceTracker tracker;
+        private final BodyTracker body;
         private final AccessoryDetector detector;
         private final String note;
         private final BlockingQueue<CameraFrame> newest = new ArrayBlockingQueue<>(1);
         private volatile boolean running = true;
 
-        Session(CameraFrameSource camera, FaceTracker tracker, AccessoryDetector detector, String note) {
+        Session(CameraFrameSource camera, FaceTracker tracker, BodyTracker body, AccessoryDetector detector, String note) {
             this.camera = camera;
             this.tracker = tracker;
+            this.body = body;
             this.detector = detector;
             this.note = note;
         }
@@ -107,14 +118,15 @@ public final class VisionPipeline implements AutoCloseable {
         void infer() {
             int frames = 0;
             long windowStart = System.nanoTime();
-            try (tracker; detector) {
+            try (tracker; body; detector) {
                 while (running) {
                     CameraFrame frame = newest.poll(100, TimeUnit.MILLISECONDS);
                     if (frame == null) {
                         continue;
                     }
+                    FaceSignals face = tracker.track(frame).orElse(null);
                     VisionReading reading = new VisionReading(
-                            tracker.track(frame).orElse(null), detector.detect(frame), frame.nanoTime());
+                            face, gestures ? body.track(frame, tracker.faceBox()) : null, detector.detect(frame), frame.nanoTime());
                     if (!running) {
                         return;
                     }

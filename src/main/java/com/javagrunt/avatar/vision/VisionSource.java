@@ -27,6 +27,11 @@ public enum VisionSource {
         }
 
         @Override
+        BodyTracker createBodyTracker() {
+            return new MediaPipeBodyTracker();
+        }
+
+        @Override
         AccessoryDetector createAccessoryDetector() {
             return _ -> AccessoryScores.NONE; // TODO: glasses classifier. Until then AUTO hides them.
         }
@@ -44,6 +49,10 @@ public enum VisionSource {
 
     FaceTracker createFaceTracker() {
         return new SyntheticFaceTracker();
+    }
+
+    BodyTracker createBodyTracker() {
+        return BodyTracker.NONE;
     }
 
     AccessoryDetector createAccessoryDetector() {

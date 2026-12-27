@@ -8,6 +8,7 @@ import javafx.scene.paint.Stop;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 
+import com.javagrunt.avatar.state.ArmPose;
 import com.javagrunt.avatar.state.AvatarState;
 import com.javagrunt.avatar.state.EmaFilter;
 import com.javagrunt.avatar.state.Viseme;
@@ -32,6 +33,15 @@ final class AnimeRenderer implements AvatarRenderer {
     /** Radius of the cylinder the face is wrapped around, and how strongly head turn rotates it. */
     private static final double FACE_RADIUS = 150;
     private static final double TURN = 0.45;
+    /** A small head on a wide frame gives the figure the build of a big athlete. */
+    private static final double HEAD_SCALE = 0.8;
+    /** Moves the figure up into the space the smaller head leaves. */
+    private static final double LIFT = 52;
+    private static final double FLOOR_Y = UNITS + LIFT;
+    private static final double ZOOM = 0.95;
+    private static final double ZOOM_ARMS_WIDE = 0.55;
+    private static final double ZOOM_ALPHA = 0.12;
+    private static final double SEAT_TRAVEL = 230;
     private static final double MOUTH_ALPHA = 0.5;
     private static final double TRAIL_ALPHA = 0.07;
     /** The character looks friendly even when the user's face is at rest. */
@@ -62,6 +72,9 @@ final class AnimeRenderer implements AvatarRenderer {
     private double breath;
     private double trailYaw;
     private double trailRoll;
+    private double zoom = ZOOM;
+    private final AnimeArm leftArm = new AnimeArm(-1);
+    private final AnimeArm rightArm = new AnimeArm(1);
 
     // Pose of the frame being drawn.
     private double yaw;
@@ -86,21 +99,37 @@ final class AnimeRenderer implements AvatarRenderer {
         trailYaw += (yaw - trailYaw) * follow;
         trailRoll += (roll - trailRoll) * follow;
 
+        ArmPose left = s.leftArmProperty().get();
+        ArmPose right = s.rightArmProperty().get();
+        boolean wide = left == ArmPose.ARMS_WIDE || right == ArmPose.ARMS_WIDE;
+        zoom += ((wide ? ZOOM_ARMS_WIDE : ZOOM) - zoom) * EmaFilter.timeCorrected(ZOOM_ALPHA, dt);
+        leftArm.update(left, this::onHead, dt);
+        rightArm.update(right, this::onHead, dt);
+
         Art.backdrop(g, s, size);
         g.save();
         g.scale(size / UNITS, size / UNITS);
         g.setLineCap(StrokeLineCap.ROUND);
         g.setLineJoin(StrokeLineJoin.ROUND);
+        double near = zoom * Math.clamp(s.bodyScaleProperty().get(), 0.85, 1.2);
+        g.translate(CX + Art.limit(s.bodyXProperty().get() * SEAT_TRAVEL, 60),
+                UNITS + Art.limit(s.bodyYProperty().get() * SEAT_TRAVEL, 70));
+        g.scale(near, near);
+        g.translate(-CX, -FLOOR_Y);
         // The whole figure sways from the waist, slower than the head.
         g.translate(trailYaw * 0.35, 2.2 * Math.sin(breath * 2 * Math.PI));
         g.translate(CX, 700);
         g.rotate(trailRoll * 0.1);
         g.translate(-CX, -700);
 
+        leftArm.upperArm(g);
+        rightArm.upperArm(g);
         neck(g);
         shirt(g);
+        g.save();
         g.translate(CX, NECK_Y);
         g.rotate(roll);
+        g.scale(HEAD_SCALE, HEAD_SCALE);
         g.translate(-CX, -NECK_Y);
         ears(g);
         head(g);
@@ -115,9 +144,18 @@ final class AnimeRenderer implements AvatarRenderer {
         brow(g, -1, s.leftBrowProperty().get());
         brow(g, 1, s.rightBrowProperty().get());
         g.restore();
+        leftArm.forearm(g);
+        rightArm.forearm(g);
+        g.restore();
     }
 
     // ---- projection
+
+    /** Where a point of the head drawing ends up on the body, for hands that touch the head. */
+    private double[] onHead(double x, double y) {
+        return Art.leaning(CX + (x + yaw * 0.6 - CX) * HEAD_SCALE, NECK_Y + (y + pitch * 0.6 - NECK_Y) * HEAD_SCALE,
+                CX, NECK_Y, roll);
+    }
 
     /** Screen x of a face point after head turn. */
     private double turnX(double x) {
@@ -181,7 +219,7 @@ final class AnimeRenderer implements AvatarRenderer {
         g.closePath();
         g.fill();
         g.setFill(LINE);
-        taper(g, 268, 448, 288, 480, 312, 498, 2.4); // neck muscles
+        taper(g, 262, 446, 286, 480, 312, 498, 2.6); // neck muscles
         taper(g, 376, 444, 356, 478, 330, 498, 2.4);
         g.restore();
         neckPath(g);
@@ -195,19 +233,24 @@ final class AnimeRenderer implements AvatarRenderer {
 
     /** The top edge leans with the head and stays hidden behind the jaw. */
     private void neckPath(GraphicsContext g) {
-        double[] topLeft = lean(250, 340);
-        double[] topRight = lean(390, 340);
-        double[] sideLeft = lean(246, 410);
-        double[] sideRight = lean(394, 410);
+        double[] topLeft = lean(248, 350);
+        double[] topRight = lean(392, 350);
+        double[] sideLeft = lean(242, 410);
+        double[] sideRight = lean(398, 410);
         g.beginPath();
         g.moveTo(topLeft[0], topLeft[1]);
-        g.bezierCurveTo(sideLeft[0], sideLeft[1], 244, 440, 212, 464);
-        g.bezierCurveTo(258, 526, 382, 526, 428, 464);
-        g.bezierCurveTo(396, 440, sideRight[0], sideRight[1], topRight[0], topRight[1]);
+        g.bezierCurveTo(sideLeft[0], sideLeft[1], 236, 436, 190, 466);
+        g.bezierCurveTo(250, 530, 390, 530, 450, 466);
+        g.bezierCurveTo(404, 436, sideRight[0], sideRight[1], topRight[0], topRight[1]);
         g.closePath();
     }
 
     private void shirt(GraphicsContext g) {
+        leftArm.sleeveOutline(g);
+        rightArm.sleeveOutline(g);
+        shirtPath(g);
+        line(g, 3.8);
+        g.stroke();
         g.setFill(SHIRT);
         shirtPath(g);
         g.fill();
@@ -215,35 +258,37 @@ final class AnimeRenderer implements AvatarRenderer {
         shirtPath(g);
         g.clip();
         g.setFill(SHIRT_SHADE);
-        g.beginPath(); // shaded shoulder
-        g.moveTo(10, 700);
-        g.lineTo(30, 480);
-        g.lineTo(150, 470);
-        g.bezierCurveTo(92, 520, 104, 556, 122, 590);
-        g.bezierCurveTo(134, 620, 138, 660, 136, 700);
+        g.beginPath(); // shaded side of the torso
+        g.moveTo(60, 800);
+        g.lineTo(60, 560);
+        g.lineTo(140, 540);
+        g.bezierCurveTo(142, 610, 158, 650, 196, 668);
+        g.bezierCurveTo(178, 700, 176, 740, 180, 800);
         g.closePath();
         g.fill();
         g.beginPath(); // shadow under the collar
-        g.moveTo(210, 460);
-        g.bezierCurveTo(256, 540, 384, 536, 432, 460);
-        g.bezierCurveTo(386, 514, 260, 516, 210, 460);
+        g.moveTo(206, 456);
+        g.bezierCurveTo(254, 544, 386, 540, 436, 456);
+        g.bezierCurveTo(388, 518, 256, 520, 206, 456);
         g.closePath();
         g.fill();
-        fold(g, 196, 520, 226, 566, 206, 640, 16);
-        fold(g, 470, 512, 436, 548, 446, 604, 12);
-        fold(g, 536, 560, 508, 610, 520, 690, 14);
+        // The chest: a heavy shadow under each side, and the groove between them.
+        taper(g, 156, 640, 208, 694, 306, 664, 11);
+        taper(g, 484, 640, 432, 694, 334, 664, 11);
+        taper(g, 318, 640, 322, 668, 318, 706, 5);
+        fold(g, 170, 530, 186, 566, 168, 612, 11);
+        fold(g, 478, 526, 458, 562, 470, 606, 9);
         g.restore();
+        leftArm.sleeve(g);
+        rightArm.sleeve(g);
 
-        Art.springLeaf(g, CX, 578, 50, LEAF, SHIRT);
+        Art.springLeaf(g, CX, 590, 46, LEAF, SHIRT);
         g.setFill(LINE);
-        taper(g, 114, 560, 132, 606, 128, 668, 2.4); // sleeve seams
-        taper(g, 526, 560, 508, 606, 512, 668, 2.4);
-        taper(g, 190, 516, 214, 556, 208, 604, 2);
-        taper(g, 470, 510, 446, 536, 446, 574, 2);
-        taper(g, 202, 472, CX, 562, 438, 472, 2.2); // collar rib
-        shirtPath(g);
-        line(g, 3.8);
-        g.stroke();
+        taper(g, 160, 646, 206, 688, 296, 668, 2.2); // lower edge of the chest
+        taper(g, 480, 646, 434, 688, 344, 668, 2.2);
+        taper(g, 132, 508, 160, 556, 142, 640, 3); // where the sleeves meet the chest
+        taper(g, 508, 508, 480, 556, 498, 640, 3);
+        taper(g, 198, 466, CX, 566, 442, 466, 2.2); // collar rib
     }
 
     private static void fold(GraphicsContext g, double x0, double y0, double cx, double cy, double x1, double y1,
@@ -256,15 +301,18 @@ final class AnimeRenderer implements AvatarRenderer {
         g.fill();
     }
 
+    /** High trapezius slopes into the shoulders, then a chest that narrows toward the waist. */
     private static void shirtPath(GraphicsContext g) {
         g.beginPath();
-        g.moveTo(218, 452);
-        g.bezierCurveTo(182, 472, 134, 474, 92, 488);
-        g.bezierCurveTo(40, 508, 24, 584, 16, 700);
-        g.lineTo(624, 700);
-        g.bezierCurveTo(616, 584, 600, 508, 548, 488);
-        g.bezierCurveTo(506, 474, 458, 472, 422, 452);
-        g.bezierCurveTo(388, 512, 252, 512, 218, 452);
+        g.moveTo(214, 438);
+        g.bezierCurveTo(168, 456, 124, 468, 84, 485);
+        g.bezierCurveTo(60, 520, 96, 600, 128, 650);
+        g.bezierCurveTo(146, 690, 152, 740, 154, 800);
+        g.lineTo(486, 800);
+        g.bezierCurveTo(488, 740, 494, 690, 512, 650);
+        g.bezierCurveTo(544, 600, 580, 520, 556, 486);
+        g.bezierCurveTo(516, 468, 472, 456, 426, 438);
+        g.bezierCurveTo(388, 514, 252, 514, 214, 438);
         g.closePath();
     }
 

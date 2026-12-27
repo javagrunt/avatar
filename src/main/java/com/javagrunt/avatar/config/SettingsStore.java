@@ -54,6 +54,7 @@ public final class SettingsStore {
         s.visionSourceProperty().set(p.getProperty("vision.source", "SYNTHETIC"));
         s.cameraDeviceProperty().set(p.getProperty("vision.device", ""));
         s.mirrorProperty().set(Boolean.parseBoolean(p.getProperty("vision.mirror", "true")));
+        s.gesturesProperty().set(Boolean.parseBoolean(p.getProperty("vision.gestures", "true")));
         readEnum(p, "avatar.style", s.styleProperty());
         readEnum(p, "stage.backdrop", s.backdropProperty());
         readDouble(p, "stage.size", s.stageSizeProperty(), 240, 1600);
@@ -72,6 +73,7 @@ public final class SettingsStore {
         p.setProperty("vision.source", s.visionSourceProperty().get());
         p.setProperty("vision.device", s.cameraDeviceProperty().get());
         p.setProperty("vision.mirror", String.valueOf(s.mirrorProperty().get()));
+        p.setProperty("vision.gestures", String.valueOf(s.gesturesProperty().get()));
         p.setProperty("avatar.style", s.styleProperty().get().name());
         p.setProperty("stage.backdrop", s.backdropProperty().get().name());
         p.setProperty("stage.size", String.valueOf(s.stageSizeProperty().get()));

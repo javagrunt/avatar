@@ -13,7 +13,7 @@ Recorded from the user on 2026-12-26.
   `~/fun/dashaun/abstracts/images/coffeesoftwaredashaun.png`: flat shading, thin dark-brown lines, bald,
   black glasses, cream shirt with the Spring leaf. The default is an anime version of it (`AnimeRenderer`);
   It must read as masculine: square jaw, heavy straight brows, narrow eyes without lashes, thick neck, no blush,
-  no lip color or lip outline
+  no lip color or lip outline. The user is 6'4", 260 lb and a former professional athlete, so the body is broad and muscular
   (2026-12-26). `ComicRenderer` keeps the original style. Later, the user may want painted layers with a rig of our own.
 - **Stack:** Java 25, OpenJFX 25, ONNX Runtime, Maven, JUnit, and the `ffmpeg` command for the webcam. Non-modular: never add `module-info.java`.
 
@@ -27,6 +27,8 @@ Recorded from the user on 2026-12-26.
 - Camera frames stay in memory. Never save, log or send them.
 - Do not replace the eyelid geometry in `FaceGeometry` with MediaPipe's blink scores: on the user's Facecam those
   scores could not separate blinks from squints.
+- Hands and pose run on alternate frames. All face and body models together must stay under 33 ms a frame.
+- `AnimeArm` draws the arms. Test every `ArmPose` after changing the body or head size.
 - Accessory visibility is derived in `AvatarState`. Do not check modes in the renderer.
 - In canvas code, put transparency in the color. `setGlobalAlpha` inside a clip fades everything in the clip.
 - Keep the avatar window title stable, because OBS capture sources match on it.

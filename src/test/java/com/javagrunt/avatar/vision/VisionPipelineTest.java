@@ -55,7 +55,7 @@ class VisionPipelineTest {
         try (VisionPipeline pipeline = new VisionPipeline()) {
             pipeline.select(new SyntheticCameraFrameSource(), _ -> {
                 throw new IllegalStateException("model exploded");
-            }, NO_ACCESSORIES, "");
+            }, BodyTracker.NONE, NO_ACCESSORIES, "");
             waitFor(() -> pipeline.status().equals("Tracking error: model exploded"));
             pipeline.select(VisionSource.SYNTHETIC, "");
             waitFor(() -> pipeline.latest() != null);
@@ -79,7 +79,7 @@ class VisionPipelineTest {
         assumeTrue(ffmpegInstalled(), "ffmpeg is not installed");
         try (VisionPipeline pipeline = new VisionPipeline()) {
             pipeline.select(testPattern("no_such_filter"), _ -> Optional.of(FaceSignals.NEUTRAL),
-                    NO_ACCESSORIES, "");
+                    BodyTracker.NONE, NO_ACCESSORIES, "");
             waitFor(() -> pipeline.status().startsWith("Camera error: ffmpeg stopped: "));
         }
     }

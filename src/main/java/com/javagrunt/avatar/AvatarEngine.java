@@ -7,11 +7,15 @@ import javafx.animation.AnimationTimer;
 import com.javagrunt.avatar.audio.AudioReading;
 import com.javagrunt.avatar.audio.MicrophoneCapture;
 import com.javagrunt.avatar.state.AccessoryDebouncer;
+import com.javagrunt.avatar.state.ArmHold;
+import com.javagrunt.avatar.state.ArmPose;
 import com.javagrunt.avatar.state.AvatarState;
+import com.javagrunt.avatar.state.BodySignals;
 import com.javagrunt.avatar.state.EmaFilter;
 import com.javagrunt.avatar.state.FaceSignals;
 import com.javagrunt.avatar.state.MouthSource;
 import com.javagrunt.avatar.state.NeutralCalibrator;
+import com.javagrunt.avatar.state.SeatFollower;
 import com.javagrunt.avatar.state.Viseme;
 import com.javagrunt.avatar.vision.VisionPipeline;
 import com.javagrunt.avatar.vision.VisionReading;
@@ -48,9 +52,14 @@ public final class AvatarEngine implements AutoCloseable {
 
     private final AccessoryDebouncer glasses = new AccessoryDebouncer();
 
+    private final SeatFollower seat = new SeatFollower();
+    private final ArmHold leftArm = new ArmHold();
+    private final ArmHold rightArm = new ArmHold();
+
     private DoubleConsumer frameListener = _ -> { };
     private VisionReading lastVision;
     private FaceSignals target = FaceSignals.NEUTRAL;
+    private BodySignals body;
 
     private final AnimationTimer timer = new AnimationTimer() {
         private long previous;
@@ -70,6 +79,7 @@ public final class AvatarEngine implements AutoCloseable {
         state.gainDbProperty().addListener(_ -> pushLevels());
         state.gateDbProperty().addListener(_ -> pushLevels());
         state.visionSourceProperty().addListener(_ -> restartVision());
+        state.gesturesProperty().addListener((_, _, on) -> vision.setGestures(on));
     }
 
     /** Called after each state update with the elapsed seconds since the previous frame. */
@@ -78,6 +88,7 @@ public final class AvatarEngine implements AutoCloseable {
     }
 
     public void start() {
+        vision.setGestures(state.gesturesProperty().get());
         pushLevels();
         restartMicrophone();
         restartVision();
@@ -117,6 +128,7 @@ public final class AvatarEngine implements AutoCloseable {
     private void tick(long now, double dt) {
         updateVision(now);
         smoothFace(dt);
+        updateBody(now, dt);
         updateAudio(now, dt);
     }
 
@@ -125,12 +137,14 @@ public final class AvatarEngine implements AutoCloseable {
         VisionReading reading = vision.latest();
         if (reading == null || now - reading.nanoTime() > STALE_VISION_NANOS) {
             target = FaceSignals.NEUTRAL;
+            body = null;
             return;
         }
         if (reading == lastVision) {
             return;
         }
         lastVision = reading;
+        body = reading.body() != null && state.mirrorProperty().get() ? reading.body().mirrored() : reading.body();
         if (reading.face() == null) {
             target = FaceSignals.NEUTRAL;
         } else {
@@ -159,6 +173,24 @@ public final class AvatarEngine implements AutoCloseable {
         state.smileProperty().set(smile.update(target.smile(), alpha, dt));
         state.leftEyeOpenProperty().set(leftEye.update(target.leftEyeOpen(), eyeAlpha, dt));
         state.rightEyeOpenProperty().set(rightEye.update(target.rightEyeOpen(), eyeAlpha, dt));
+    }
+
+    private void updateBody(long now, double dt) {
+        seat.update(body, state.smoothingAlphaProperty().get() * 0.5, dt);
+        state.bodyXProperty().set(seat.x());
+        state.bodyYProperty().set(seat.y());
+        state.bodyScaleProperty().set(seat.scale());
+
+        ArmPose left = leftArm.update(body == null ? ArmPose.DOWN : body.left(), now);
+        ArmPose right = rightArm.update(body == null ? ArmPose.DOWN : body.right(), now);
+        ArmPose test = state.testGestureProperty().get();
+        if (test != null) {
+            boolean both = test == ArmPose.ARMS_WIDE || test == ArmPose.HEAD_REST;
+            left = both ? test : ArmPose.DOWN;
+            right = test;
+        }
+        state.leftArmProperty().set(left);
+        state.rightArmProperty().set(right);
     }
 
     private void updateAudio(long now, double dt) {

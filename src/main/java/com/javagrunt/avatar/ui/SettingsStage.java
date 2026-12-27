@@ -30,10 +30,12 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 import com.javagrunt.avatar.AvatarEngine;
 import com.javagrunt.avatar.audio.MicrophoneDevice;
 import com.javagrunt.avatar.state.AccessoryMode;
+import com.javagrunt.avatar.state.ArmPose;
 import com.javagrunt.avatar.state.AvatarState;
 import com.javagrunt.avatar.state.AvatarStyle;
 import com.javagrunt.avatar.state.Backdrop;
@@ -146,6 +148,24 @@ public final class SettingsStage {
         CheckBox mirror = new CheckBox("Move like a mirror image");
         mirror.selectedProperty().bindBidirectional(state.mirrorProperty());
 
+        CheckBox gestures = new CheckBox("Recognize hands and seat movement");
+        gestures.selectedProperty().bindBidirectional(state.gesturesProperty());
+        ComboBox<ArmPose> gesture = new ComboBox<>();
+        gesture.getItems().add(null);
+        gesture.getItems().addAll(ArmPose.values());
+        gesture.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(ArmPose pose) {
+                return pose == null ? "Live" : pose.name();
+            }
+
+            @Override
+            public ArmPose fromString(String text) {
+                return null; // the box is not editable
+            }
+        });
+        gesture.valueProperty().bindBidirectional(state.testGestureProperty());
+
         Button calibrate = new Button("Calibrate neutral face");
         calibrate.setOnAction(_ -> engine.calibrateNeutralFace());
         Button reset = new Button("Reset");
@@ -158,6 +178,8 @@ public final class SettingsStage {
                 row("Camera", line(device, restart)),
                 status(state.visionStatusProperty()),
                 row("Mirror", mirror),
+                row("Gestures", gestures),
+                row("Test gesture", gesture),
                 row("Smoothing", slider(state.smoothingAlphaProperty(), 0.02, 1, "%.2f"::formatted)),
                 hint("Lower alpha is steadier. Higher alpha reacts faster."),
                 row("Neutral", line(calibrate, reset)),

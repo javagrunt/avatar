@@ -17,6 +17,11 @@ public interface FaceTracker extends AutoCloseable {
     /** Returns empty when no face is found; the avatar then eases back to neutral. */
     Optional<FaceSignals> track(CameraFrame frame) throws Exception;
 
+    /** Where the last tracked face is, or null. The body tracker looks for hands around it. */
+    default FaceBox faceBox() {
+        return null;
+    }
+
     @Override
     default void close() {
     }

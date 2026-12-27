@@ -34,6 +34,12 @@ public final class AvatarState {
     private final DoubleProperty gazeY = new SimpleDoubleProperty(0);
     private final DoubleProperty smile = new SimpleDoubleProperty(0);
     private final DoubleProperty pucker = new SimpleDoubleProperty(0);
+    /** Where the body sits compared with its usual place, in face heights, and its size (1 is usual). */
+    private final DoubleProperty bodyX = new SimpleDoubleProperty(0);
+    private final DoubleProperty bodyY = new SimpleDoubleProperty(0);
+    private final DoubleProperty bodyScale = new SimpleDoubleProperty(1);
+    private final ObjectProperty<ArmPose> leftArm = new SimpleObjectProperty<>(ArmPose.DOWN);
+    private final ObjectProperty<ArmPose> rightArm = new SimpleObjectProperty<>(ArmPose.DOWN);
     private final DoubleProperty mouthOpen = new SimpleDoubleProperty(0);
     private final ObjectProperty<Viseme> viseme = new SimpleObjectProperty<>(Viseme.CLOSED);
 
@@ -54,6 +60,7 @@ public final class AvatarState {
     private final DoubleProperty smoothingAlpha = new SimpleDoubleProperty(0.35);
     private final StringProperty visionSource = new SimpleStringProperty("SYNTHETIC");
     private final StringProperty cameraDevice = new SimpleStringProperty("");
+    private final BooleanProperty gestures = new SimpleBooleanProperty(true);
     private final BooleanProperty mirror = new SimpleBooleanProperty(true);
     private final ObjectProperty<FaceSignals> neutralFace = new SimpleObjectProperty<>(FaceSignals.NEUTRAL);
     private final ObjectProperty<AvatarStyle> style = new SimpleObjectProperty<>(AvatarStyle.ANIME);
@@ -62,8 +69,10 @@ public final class AvatarState {
     private final DoubleProperty stageX = new SimpleDoubleProperty(Double.NaN);
     private final DoubleProperty stageY = new SimpleDoubleProperty(Double.NaN);
 
-    // Session only: null means live, anything else pins the mouth for testing.
+    // Session only: null means live, anything else pins the mouth or arms for testing.
     private final ObjectProperty<Viseme> testViseme = new SimpleObjectProperty<>(null);
+
+    private final ObjectProperty<ArmPose> testGesture = new SimpleObjectProperty<>(null);
 
     // Derived visibility. Exposed read-only so nothing can bypass the accessory rules.
     private final ReadOnlyBooleanWrapper glassesVisible = new ReadOnlyBooleanWrapper();
@@ -81,7 +90,7 @@ public final class AvatarState {
     /** Everything the settings store writes to disk, for change tracking. */
     public Observable[] persistentProperties() {
         return new Observable[] {glassesMode, microphoneId, gainDb,
-                gateDb, smoothingAlpha, visionSource, cameraDevice, mirror, neutralFace, style, backdrop, stageSize, stageX, stageY};
+                gateDb, smoothingAlpha, visionSource, cameraDevice, gestures, mirror, neutralFace, style, backdrop, stageSize, stageX, stageY};
     }
 
     public DoubleProperty yawProperty() { return yaw; }
@@ -95,6 +104,13 @@ public final class AvatarState {
     public DoubleProperty gazeYProperty() { return gazeY; }
     public DoubleProperty smileProperty() { return smile; }
     public DoubleProperty puckerProperty() { return pucker; }
+    public DoubleProperty bodyXProperty() { return bodyX; }
+    public DoubleProperty bodyYProperty() { return bodyY; }
+    public DoubleProperty bodyScaleProperty() { return bodyScale; }
+    /** The arm on screen left. */
+    public ObjectProperty<ArmPose> leftArmProperty() { return leftArm; }
+    /** The arm on screen right. */
+    public ObjectProperty<ArmPose> rightArmProperty() { return rightArm; }
     public DoubleProperty mouthOpenProperty() { return mouthOpen; }
     public ObjectProperty<Viseme> visemeProperty() { return viseme; }
 
@@ -113,6 +129,7 @@ public final class AvatarState {
     public DoubleProperty smoothingAlphaProperty() { return smoothingAlpha; }
     public StringProperty visionSourceProperty() { return visionSource; }
     public StringProperty cameraDeviceProperty() { return cameraDevice; }
+    public BooleanProperty gesturesProperty() { return gestures; }
     public BooleanProperty mirrorProperty() { return mirror; }
     public ObjectProperty<FaceSignals> neutralFaceProperty() { return neutralFace; }
     public ObjectProperty<AvatarStyle> styleProperty() { return style; }
@@ -121,6 +138,7 @@ public final class AvatarState {
     public DoubleProperty stageXProperty() { return stageX; }
     public DoubleProperty stageYProperty() { return stageY; }
     public ObjectProperty<Viseme> testVisemeProperty() { return testViseme; }
+    public ObjectProperty<ArmPose> testGestureProperty() { return testGesture; }
 
     public ReadOnlyBooleanProperty glassesVisibleProperty() { return glassesVisible.getReadOnlyProperty(); }
 }

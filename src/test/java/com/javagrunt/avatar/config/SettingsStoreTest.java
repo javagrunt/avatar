@@ -28,6 +28,7 @@ class SettingsStoreTest {
         saved.microphoneIdProperty().set("Mic: ünïcode = 1");
         saved.gateDbProperty().set(-52);
         saved.backdropProperty().set(Backdrop.GREEN);
+        saved.gesturesProperty().set(false);
         saved.neutralFaceProperty().set(neutral);
         store.save(saved);
 
@@ -37,6 +38,7 @@ class SettingsStoreTest {
         assertEquals("Mic: ünïcode = 1", loaded.microphoneIdProperty().get());
         assertEquals(-52, loaded.gateDbProperty().get());
         assertEquals(Backdrop.GREEN, loaded.backdropProperty().get());
+        assertEquals(false, loaded.gesturesProperty().get());
         assertEquals(neutral, loaded.neutralFaceProperty().get());
         assertTrue(Double.isNaN(loaded.stageXProperty().get()), "an unset position stays unset");
     }

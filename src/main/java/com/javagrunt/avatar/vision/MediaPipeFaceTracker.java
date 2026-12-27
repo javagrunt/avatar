@@ -98,6 +98,12 @@ public final class MediaPipeFaceTracker implements FaceTracker {
         return Optional.of(FaceGeometry.signals(points, current.angle(), scoreExpressions(inFrame)));
     }
 
+    @Override
+    public FaceBox faceBox() {
+        return crop == null ? null
+                : new FaceBox(crop.centerX(), crop.centerY(), crop.size() / CROP_MARGIN, crop.angle());
+    }
+
     /** Finds the most confident face in the whole frame, or returns null. */
     private FaceCrop detect(CameraFrame frame) throws OrtException {
         FaceCrop whole = FaceCrop.wholeFrame(frame);

@@ -65,7 +65,7 @@ exit. Use `-Davatar.config=<file>` for a different file.
 3. Look at the camera with a resting face for a second while it calibrates.
 
 Frames are analyzed in memory on this machine and thrown away. Nothing is saved or sent anywhere. The models
-are Google's MediaPipe Face Landmarker, Hands and Pose, bundled under the Apache License 2.0 (see
+are Google's MediaPipe Face Landmarker and Hands, bundled under the Apache License 2.0 (see
 [NOTICE](src/main/resources/com/javagrunt/avatar/vision/models/NOTICE.md)), and run on ONNX Runtime. ONNX
 Runtime has no Intel Mac build, so face tracking needs Apple silicon, Linux or Windows.
 
@@ -80,7 +80,6 @@ and tongue are hard to see. With no face in view, the microphone drives the mout
 | Touch your glasses | Adjusts its glasses |
 | Rest your chin or cheek on one or both hands | Rests its head on its hands |
 | Give a thumbs up | Gives a thumbs up |
-| Spread both arms wide | Spreads its arms while the view zooms out |
 | Shift or lean in your seat | Shifts and leans with you, then settles back to the center |
 
 A gesture shows after about a quarter of a second (0.7 seconds for resting your head) and ends half a second after
@@ -116,7 +115,7 @@ Workers publish immutable records and never touch JavaFX. Only the JavaFX thread
 |---|---|
 | `CameraFrameSource` | Webcam through the `ffmpeg` command, and synthetic |
 | `FaceTracker` | MediaPipe on ONNX Runtime, and synthetic |
-| `BodyTracker` | MediaPipe hands and pose on ONNX Runtime |
+| `BodyTracker` | MediaPipe hands on ONNX Runtime |
 | `AccessoryDetector` | Synthetic only. TODO: a glasses classifier |
 
 Return an implementation from `VisionSource`, which also fills the Source menu. Return raw values:

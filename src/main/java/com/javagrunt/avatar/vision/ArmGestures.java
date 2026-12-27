@@ -3,7 +3,7 @@ package com.javagrunt.avatar.vision;
 import com.javagrunt.avatar.state.ArmPose;
 
 /**
- * The rules that turn hand and body points into arm poses. Points are relative to the face, in face
+ * The rules that turn hand points into arm poses. Points are relative to the face, in face
  * heights: the origin is the middle of the face, x points right and y down. The eyes are near y = -0.15
  * and the chin near y = 0.5.
  */
@@ -62,23 +62,6 @@ final class ArmGestures {
             }
         }
         return curled >= 3;
-    }
-
-    /**
-     * Both upper arms reach out sideways. Hands are ignored because they usually leave the picture.
-     *
-     * @param shoulders shoulder points, screen left then right
-     * @param elbows    elbow points, screen left then right
-     */
-    static boolean armsWide(double[][] shoulders, double[][] elbows) {
-        for (int i = 0; i < 2; i++) {
-            double out = (elbows[i][0] - shoulders[i][0]) * (i == 0 ? -1 : 1);
-            double down = elbows[i][1] - shoulders[i][1];
-            if (out < 0.55 || down > out * 0.7) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static double[] average(double[][] p, int... which) {

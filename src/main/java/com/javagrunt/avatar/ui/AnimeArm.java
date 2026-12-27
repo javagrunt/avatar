@@ -85,7 +85,6 @@ final class AnimeArm {
             case ADJUST_GLASSES -> reach(at(262, 660), head.at(CX + side * 138, 276), side * -0.42, -0.91, 142);
             case HEAD_REST -> reach(at(196, 800), head.at(CX + side * 74, 392), side * -0.2, -0.98, 58);
             case THUMBS_UP -> new double[][] {at(276, 690), at(236, 520), {0, -1}};
-            case ARMS_WIDE -> new double[][] {at(366, 520), at(448, 392), {side * 0.55, -0.83}};
         };
     }
 
@@ -189,12 +188,6 @@ final class AnimeArm {
                     single(g, p(74 - i * 20, -30, 12.5), p(74 - i * 20, b - 14, 12.5));
                 }
             }
-            case ARMS_WIDE -> merged(g, palm(), new Joint[][] {
-                    {p(66, -28, 13), p(100, -48, 11), p(128, -62, 9.5)},
-                    {p(72, -9, 13), p(116, -18, 11.5), p(152, -26, 10)},
-                    {p(72, 10, 13), p(118, 14, 11.5), p(156, 16, 10)},
-                    {p(64, 28, 13), p(104, 42, 11.5), p(138, 52, 10)},
-                    {p(26, 28, 15), p(54, 62, 13), p(78, 86, 11)}});
             case DOWN -> merged(g, palm(), new Joint[0][]);
         }
     }

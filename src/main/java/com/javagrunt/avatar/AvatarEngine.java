@@ -185,7 +185,7 @@ public final class AvatarEngine implements AutoCloseable {
         ArmPose right = rightArm.update(body == null ? ArmPose.DOWN : body.right(), now);
         ArmPose test = state.testGestureProperty().get();
         if (test != null) {
-            boolean both = test == ArmPose.ARMS_WIDE || test == ArmPose.HEAD_REST;
+            boolean both = test == ArmPose.HEAD_REST;
             left = both ? test : ArmPose.DOWN;
             right = test;
         }

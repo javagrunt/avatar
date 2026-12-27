@@ -39,8 +39,7 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final double LIFT = 44;
     private static final double FLOOR_Y = UNITS + LIFT;
     private static final double ZOOM = 0.95;
-    private static final double ZOOM_ARMS_WIDE = 0.55;
-    private static final double ZOOM_ALPHA = 0.12;
+    private static final double REST_LEAN_ALPHA = 0.12;
     /** Extra lean, in degrees, into a hand that holds up the head. */
     private static final double REST_LEAN = 6;
     private static final double SEAT_TRAVEL = 230;
@@ -73,7 +72,6 @@ final class AnimeRenderer implements AvatarRenderer {
     private double breath;
     private double trailYaw;
     private double trailRoll;
-    private double zoom = ZOOM;
     private double restLean;
     private final AnimeArm leftArm = new AnimeArm(-1);
     private final AnimeArm rightArm = new AnimeArm(1);
@@ -103,11 +101,9 @@ final class AnimeRenderer implements AvatarRenderer {
 
         ArmPose left = s.leftArmProperty().get();
         ArmPose right = s.rightArmProperty().get();
-        boolean wide = left == ArmPose.ARMS_WIDE || right == ArmPose.ARMS_WIDE;
-        zoom += ((wide ? ZOOM_ARMS_WIDE : ZOOM) - zoom) * EmaFilter.timeCorrected(ZOOM_ALPHA, dt);
         boolean clasped = left == ArmPose.HEAD_REST && right == ArmPose.HEAD_REST;
         double lean = left == right ? 0 : left == ArmPose.HEAD_REST ? -REST_LEAN : right == ArmPose.HEAD_REST ? REST_LEAN : 0;
-        restLean += (lean - restLean) * EmaFilter.timeCorrected(ZOOM_ALPHA, dt);
+        restLean += (lean - restLean) * EmaFilter.timeCorrected(REST_LEAN_ALPHA, dt);
         roll = Art.limit(roll + restLean, 25);
         leftArm.update(left, clasped, this::onHead, dt);
         rightArm.update(right, clasped, this::onHead, dt);
@@ -117,7 +113,7 @@ final class AnimeRenderer implements AvatarRenderer {
         g.scale(size / UNITS, size / UNITS);
         g.setLineCap(StrokeLineCap.ROUND);
         g.setLineJoin(StrokeLineJoin.ROUND);
-        double near = zoom * Math.clamp(s.bodyScaleProperty().get(), 0.85, 1.2);
+        double near = ZOOM * Math.clamp(s.bodyScaleProperty().get(), 0.85, 1.2);
         g.translate(CX + Art.limit(s.bodyXProperty().get() * SEAT_TRAVEL, 60),
                 UNITS + Art.limit(s.bodyYProperty().get() * SEAT_TRAVEL, 70));
         g.scale(near, near);

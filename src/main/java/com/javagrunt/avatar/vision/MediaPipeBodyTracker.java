@@ -10,19 +10,16 @@ import com.javagrunt.avatar.state.ArmPose;
 import com.javagrunt.avatar.state.BodySignals;
 
 /**
- * Recognizes arm gestures with Google's MediaPipe hand and pose models. The face position says where to
- * look, so no person detector is needed. Hands and pose take turns, one per frame, to keep each frame
- * cheap; both change slowly compared with the frame rate.
+ * Recognizes arm gestures with Google's MediaPipe hand models, looking around the face. Hands move slowly
+ * compared with the frame rate, so every other frame is enough and saves CPU.
  */
 public final class MediaPipeBodyTracker implements BodyTracker {
 
     private static final int PALM_SIDE = 192;
     private static final int HAND_SIDE = 224;
-    private static final int POSE_SIDE = 256;
     private static final int PALM_VALUES = 18;
     private static final double MIN_PALM = 0.5;
     private static final double MIN_HAND = 0.7;
-    private static final double MIN_POSE = 0.6;
     /** A hand over the face can hide it, so gestures outlive the face for a moment. */
     private static final long FACE_MEMORY_NANOS = 2_000_000_000L;
     /** The neck is this many face heights below the middle of the face. */
@@ -31,59 +28,34 @@ public final class MediaPipeBodyTracker implements BodyTracker {
     private final float[][] anchors = anchors();
     private OnnxModel palms;
     private OnnxModel hands;
-    private OnnxModel pose;
     private FaceBox lastFace;
     private long lastFaceAt;
-    private boolean poseTurn;
-    private boolean wide;
+    private boolean skip;
     private ArmPose left = ArmPose.DOWN;
     private ArmPose right = ArmPose.DOWN;
 
     @Override
     public BodySignals track(CameraFrame frame, FaceBox seen) throws OrtException, IOException {
-        if (pose == null) {
+        if (hands == null) {
             palms = new OnnxModel("palm_detector.onnx", PALM_SIDE);
             hands = new OnnxModel("hand_landmarks_detector.onnx", HAND_SIDE);
-            pose = new OnnxModel("pose_landmarks_detector.onnx", POSE_SIDE);
         }
         if (seen != null) {
             lastFace = seen;
             lastFaceAt = frame.nanoTime();
         } else if (lastFace == null || frame.nanoTime() - lastFaceAt > FACE_MEMORY_NANOS) {
             lastFace = null;
-            wide = false;
             left = right = ArmPose.DOWN;
             return null;
         }
         FaceBox face = lastFace;
-        if (poseTurn) {
-            wide = findWideArms(frame, face);
-        } else {
+        if (!skip) {
             findHands(frame, face);
         }
-        poseTurn = !poseTurn;
+        skip = !skip;
         return new BodySignals(
                 face.centerX() - Math.sin(face.angle()) * NECK * face.height(),
-                face.centerY() + Math.cos(face.angle()) * NECK * face.height(), face.height(),
-                wide ? ArmPose.ARMS_WIDE : left, wide ? ArmPose.ARMS_WIDE : right);
-    }
-
-    private boolean findWideArms(CameraFrame frame, FaceBox face) throws OrtException {
-        // The model expects a whole standing person centered on the hips.
-        FaceCrop body = new FaceCrop(face.centerX(), face.centerY() + 2.6 * face.height(), 7.5 * face.height(), 0);
-        float[][] out = pose.run(frame, body);
-        if (out[1][0] < MIN_POSE) {
-            return false;
-        }
-        // The person's right side is on screen left.
-        double[][] shoulders = {posePoint(out[0], body, face, 12), posePoint(out[0], body, face, 11)};
-        double[][] elbows = {posePoint(out[0], body, face, 14), posePoint(out[0], body, face, 13)};
-        return ArmGestures.armsWide(shoulders, elbows);
-    }
-
-    private static double[] posePoint(float[] points, FaceCrop crop, FaceBox face, int index) {
-        double[] p = crop.toFrame(points[index * 5] / POSE_SIDE, points[index * 5 + 1] / POSE_SIDE);
-        return new double[] {(p[0] - face.centerX()) / face.height(), (p[1] - face.centerY()) / face.height()};
+                face.centerY() + Math.cos(face.angle()) * NECK * face.height(), face.height(), left, right);
     }
 
     private void findHands(CameraFrame frame, FaceBox face) throws OrtException {
@@ -175,7 +147,7 @@ public final class MediaPipeBodyTracker implements BodyTracker {
 
     @Override
     public void close() {
-        for (OnnxModel model : new OnnxModel[] {palms, hands, pose}) {
+        for (OnnxModel model : new OnnxModel[] {palms, hands}) {
             if (model != null) {
                 model.close();
             }

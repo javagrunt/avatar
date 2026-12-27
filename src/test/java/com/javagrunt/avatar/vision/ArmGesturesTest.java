@@ -2,9 +2,7 @@ package com.javagrunt.avatar.vision;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.javagrunt.avatar.state.ArmPose;
 import org.junit.jupiter.api.Test;
@@ -43,14 +41,6 @@ class ArmGesturesTest {
     }
 
     @Test
-    void bothUpperArmsMustReachOut() {
-        double[][] shoulders = {{-0.8, 1}, {0.8, 1}};
-        assertTrue(ArmGestures.armsWide(shoulders, new double[][] {{-1.9, 1.1}, {1.9, 0.8}}));
-        assertFalse(ArmGestures.armsWide(shoulders, new double[][] {{-1.9, 1.1}, {1, 2}}), "one arm");
-        assertFalse(ArmGestures.armsWide(shoulders, new double[][] {{-1.4, 2}, {1.4, 2}}), "elbows on a desk");
-    }
-
-    @Test
     void faceBoxUndoesPositionSizeAndLean() {
         FaceBox face = new FaceBox(100, 50, 40, Math.PI / 2);
         assertArrayEquals(new double[] {0, -1}, face.local(new double[] {140, 50}), 1e-9);
@@ -61,9 +51,7 @@ class ArmGesturesTest {
         CameraFrame dark = new CameraFrame(640, 360, new byte[640 * 360 * 3], 0);
         try (MediaPipeBodyTracker tracker = new MediaPipeBodyTracker()) {
             assertNull(tracker.track(dark, null));
-            for (int i = 0; i < 2; i++) { // one turn for hands, one for pose
-                assertEquals(ArmPose.DOWN, tracker.track(dark, new FaceBox(320, 150, 120, 0)).left());
-            }
+            assertEquals(ArmPose.DOWN, tracker.track(dark, new FaceBox(320, 150, 120, 0)).left());
         }
     }
 }

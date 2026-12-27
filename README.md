@@ -22,7 +22,8 @@ expected for any shaded JavaFX jar and is harmless.
 
 On macOS, allow microphone access for the app that starts Java (Terminal, iTerm or your IDE) under
 System Settings > Privacy & Security > Microphone. Without it the settings window reports
-"Only silence received".
+"Only silence received". A muted mixer channel or an idle virtual device causes the same message, so
+check the selected input too.
 
 ## Use it in OBS
 

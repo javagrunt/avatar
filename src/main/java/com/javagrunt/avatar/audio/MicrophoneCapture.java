@@ -129,10 +129,10 @@ public final class MicrophoneCapture implements AutoCloseable {
                 AudioReading reading = analyzer.analyze(mono, count, format.getSampleRate(), gainDb, gateDb,
                         System.nanoTime());
                 latest = reading;
-                // A real microphone always has some noise. Pure zeros usually mean the OS blocked it.
+                // A real microphone always has some noise. Pure zeros mean it is muted, idle, or blocked by the OS.
                 silentBlocks = reading.peakDb() <= AudioReading.SILENCE_DB ? silentBlocks + 1 : 0;
                 status = silentBlocks > SILENT_BLOCKS_BEFORE_WARNING
-                        ? "Only silence received: check the OS microphone permission" : listening;
+                        ? "Only silence received: check mute, the chosen input, and OS microphone permission" : listening;
             }
         }
 

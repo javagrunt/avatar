@@ -63,7 +63,6 @@ final class AnimeRenderer implements AvatarRenderer {
     private static final Color TEETH = Color.web("#fffaf2");
     private static final Color SHIRT = Color.web("#fbf5e6");
     private static final Color SHIRT_SHADE = Color.web("#cfc9cf");
-    private static final Color LEAF = Color.web("#5fb236");
     private static final Color FRAME = Color.web("#17131a");
     private static final Color LENS = Color.web("#dff1ff", 0.04);
     private static final Color GLARE = Color.web("#ffffff", 0.42);
@@ -278,7 +277,7 @@ final class AnimeRenderer implements AvatarRenderer {
         leftArm.sleeve(g);
         rightArm.sleeve(g);
 
-        Art.springLeaf(g, CX, 590, 46, LEAF, SHIRT);
+        Duke.draw(g, CX, 604, 142);
         g.setFill(LINE);
         taper(g, 132, 508, 160, 556, 142, 640, 3); // where the sleeves meet the chest
         taper(g, 508, 508, 480, 556, 498, 640, 3);

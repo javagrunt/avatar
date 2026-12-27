@@ -11,7 +11,7 @@ Recorded from the user on 2026-12-26.
 - **Autonomy:** full. Agents may edit, commit, create the GitHub repository and push without asking.
 - **Look:** a head-and-shoulders version of the user's comic portrait,
   `~/fun/dashaun/abstracts/images/coffeesoftwaredashaun.png`: flat shading, thin dark-brown lines, bald,
-  black glasses, cream shirt with the Spring leaf. The default is an anime version of it (`AnimeRenderer`);
+  black glasses, cream shirt. The shirt shows Duke, the Java mascot (`Duke`), instead of the portrait's Spring leaf. The default is an anime version of it (`AnimeRenderer`);
   It must read as masculine: square jaw, heavy straight brows, narrow eyes without lashes, thick neck, no blush,
   no lip color or lip outline. The user is 6'4", 260 lb and a former professional athlete, so the body is tall and broad-shouldered,
   but without bulky muscle or chest definition, which the user rejected

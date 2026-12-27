@@ -126,3 +126,8 @@ The Style setting picks the artwork. `AnimeRenderer` draws the default anime loo
 body that trails the head. `ComicRenderer` (colors in `ComicPalette`) draws the original comic look, which does not
 use gaze or smile. To add a style, implement `AvatarRenderer`, add it to `AvatarStyle`, and register it in
 `AvatarStage`.
+
+## Credits
+
+The Duke artwork on the shirt is by Sun Microsystems (now Oracle), released under the BSD license. The SVG version is
+from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Duke_(Java_mascot)_waving.svg).

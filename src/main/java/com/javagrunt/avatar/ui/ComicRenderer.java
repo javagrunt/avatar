@@ -121,7 +121,7 @@ final class ComicRenderer implements AvatarRenderer {
         g.moveTo(462, 516);
         g.quadraticCurveTo(450, 536, 448, 560);
         g.stroke();
-        Art.springLeaf(g, CX, 576, 50, c.logo(), c.shirt());
+        Duke.draw(g, CX, 572, 122);
     }
 
     private void neck(GraphicsContext g, double roll) {

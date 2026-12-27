@@ -13,9 +13,4 @@ public final class AccessoryRules {
             case OFF -> false;
         };
     }
-
-    /** Over-ear headphones cover the ears, so they always win over earbuds. */
-    public static boolean earbudsVisible(boolean earbudsRequested, boolean headphonesVisible) {
-        return earbudsRequested && !headphonesVisible;
-    }
 }

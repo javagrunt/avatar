@@ -20,6 +20,7 @@ Recorded from the user on 2026-12-26.
 - No hand-written native OS bindings. Webcam and model access goes through the interfaces in `vision`.
 - Capture, audio analysis and inference stay off the JavaFX Application Thread. Workers publish
   immutable records; only `AvatarEngine` moves them into `AvatarState`.
+- Glasses are the only accessory. The user does not want hats, headphones or earbuds (2026-12-26).
 - Accessory visibility is derived in `AvatarState`. Do not check modes in the renderer.
 - Keep the avatar window title stable, because OBS capture sources match on it.
 

@@ -39,13 +39,10 @@ final class AvatarRenderer {
     private final AvatarPalette c;
     /** Z-order, back to front. */
     private final List<Layer> headLayers = List.of(
-            this::headphonesBand,
             this::baseHead,
-            this::earGear,
             this::eyesAndBrows,
             this::glasses,
-            this::mouth,
-            this::hat);
+            this::mouth);
 
     private MouthShape mouth = MouthShape.of(Viseme.CLOSED, 0);
 
@@ -216,22 +213,6 @@ final class AvatarRenderer {
         g.restore();
     }
 
-    private void headphonesBand(GraphicsContext g, AvatarState s) {
-        if (!s.headphonesVisibleProperty().get()) {
-            return;
-        }
-        parallax(g, s, -0.15);
-        strokeBand(g, c.outline(), 30);
-        strokeBand(g, c.gear(), 21);
-        strokeBand(g, c.gearAccent(), 4);
-    }
-
-    private void strokeBand(GraphicsContext g, Color color, double width) {
-        g.setStroke(color);
-        g.setLineWidth(width);
-        g.strokeArc(CX - 132, 76, 264, 370, 0, 180, ArcType.OPEN);
-    }
-
     private void baseHead(GraphicsContext g, AvatarState s) {
         g.save();
         parallax(g, s, -0.25);
@@ -328,30 +309,6 @@ final class AvatarRenderer {
         g.quadraticCurveTo(CX + 9, NOSE_Y + 2, CX + 5, NOSE_Y + 8);
         g.stroke();
         g.restore();
-    }
-
-    /** Earbuds or headphone cups. AvatarState guarantees that both are never visible together. */
-    private void earGear(GraphicsContext g, AvatarState s) {
-        parallax(g, s, -0.2);
-        if (s.headphonesVisibleProperty().get()) {
-            outline(g, 5);
-            for (double x : new double[] {CX - EAR_X - 12, CX + EAR_X + 12}) {
-                g.setFill(c.gear());
-                g.fillRoundRect(x - 25, EAR_Y - 50, 50, 100, 42, 42);
-                g.strokeRoundRect(x - 25, EAR_Y - 50, 50, 100, 42, 42);
-                g.setFill(c.gearAccent());
-                g.fillRoundRect(x - 7, EAR_Y - 25, 14, 50, 14, 14);
-            }
-        } else if (s.earbudsVisibleProperty().get()) {
-            outline(g, 3.5);
-            g.setFill(c.earbud());
-            for (double x : new double[] {CX - EAR_X - 6, CX + EAR_X + 6}) {
-                g.fillRoundRect(x - 5, EAR_Y, 10, 40, 10, 10);
-                g.strokeRoundRect(x - 5, EAR_Y, 10, 40, 10, 10);
-                g.fillOval(x - 11, EAR_Y - 11, 22, 22);
-                g.strokeOval(x - 11, EAR_Y - 11, 22, 22);
-            }
-        }
     }
 
     private void eyesAndBrows(GraphicsContext g, AvatarState s) {
@@ -543,23 +500,5 @@ final class AvatarRenderer {
     /** Control-point height that makes a symmetric cubic curve pass through {@code middle} at its center. */
     private static double through(double middle, double ends) {
         return (middle - 0.25 * ends) / 0.75;
-    }
-
-    private void hat(GraphicsContext g, AvatarState s) {
-        if (!s.hatVisibleProperty().get()) {
-            return;
-        }
-        parallax(g, s, 0.15);
-        outline(g, 5);
-        g.setFill(c.hat());
-        g.beginPath();
-        g.moveTo(CX - 118, 186);
-        g.bezierCurveTo(CX - 120, 24, CX + 120, 24, CX + 118, 186);
-        g.closePath();
-        g.fill();
-        g.stroke();
-        g.setFill(c.hatBand()); // folded beanie cuff
-        g.fillRoundRect(CX - 126, 156, 252, 42, 28, 28);
-        g.strokeRoundRect(CX - 126, 156, 252, 42, 28, 28);
     }
 }

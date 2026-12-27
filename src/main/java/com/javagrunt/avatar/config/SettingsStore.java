@@ -47,9 +47,6 @@ public final class SettingsStore {
             }
         }
         readEnum(p, "accessory.glasses", s.glassesModeProperty());
-        readEnum(p, "accessory.hat", s.hatModeProperty());
-        readEnum(p, "accessory.headphones", s.headphonesModeProperty());
-        s.earbudsEnabledProperty().set(Boolean.parseBoolean(p.getProperty("accessory.earbuds", "false")));
         s.microphoneIdProperty().set(p.getProperty("audio.microphone", ""));
         readDouble(p, "audio.gainDb", s.gainDbProperty(), -20, 40);
         readDouble(p, "audio.gateDb", s.gateDbProperty(), -80, 0);
@@ -66,9 +63,6 @@ public final class SettingsStore {
     public void save(AvatarState s) {
         Properties p = new Properties();
         p.setProperty("accessory.glasses", s.glassesModeProperty().get().name());
-        p.setProperty("accessory.hat", s.hatModeProperty().get().name());
-        p.setProperty("accessory.headphones", s.headphonesModeProperty().get().name());
-        p.setProperty("accessory.earbuds", String.valueOf(s.earbudsEnabledProperty().get()));
         p.setProperty("audio.microphone", s.microphoneIdProperty().get());
         p.setProperty("audio.gainDb", String.valueOf(s.gainDbProperty().get()));
         p.setProperty("audio.gateDb", String.valueOf(s.gateDbProperty().get()));

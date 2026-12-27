@@ -36,16 +36,15 @@ avatar window quits the app; closing the settings window only hides it.
 
 ## Settings
 
-The avatar starts out like the portrait it is drawn from: glasses on, hat and headphones off. AUTO follows a
-synthetic detector for now, so accessories set to AUTO come and go by themselves.
+The avatar starts with glasses on, like the portrait it is drawn from. AUTO follows a synthetic detector for
+now, so on AUTO the glasses come and go by themselves.
 
 Settings are saved to `~/.javagrunt-avatar/settings.properties` one second after a change and again on
 exit. Use `-Davatar.config=<file>` for a different file.
 
 | Setting | Behavior |
 |---|---|
-| Glasses, Hat, Headphones | AUTO follows the detector (averaged, with hysteresis and a hold time). ON and OFF override it. |
-| Earbuds | Manual. Always hidden while headphones are visible. |
+| Glasses | AUTO follows the detector (averaged, with hysteresis and a hold time). ON and OFF override it. |
 | Gain, Noise gate | Applied to the level before the viseme guess. Audio is never recorded. |
 | Test mouth | Holds one viseme. Live returns to the microphone. Not saved. |
 | Smoothing | EMA alpha per 60 Hz frame. Lower is steadier. |

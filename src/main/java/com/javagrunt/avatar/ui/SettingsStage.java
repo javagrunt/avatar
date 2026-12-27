@@ -15,7 +15,6 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -54,7 +53,7 @@ public final class SettingsStage {
         this.state = state;
         this.engine = engine;
 
-        VBox content = new VBox(accessories(), microphone(), mouth(), face(), avatarWindow());
+        VBox content = new VBox(glasses(), microphone(), mouth(), face(), avatarWindow());
         content.getStyleClass().add("settings");
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -90,16 +89,9 @@ public final class SettingsStage {
 
     // ---- sections
 
-    private Node accessories() {
-        CheckBox earbuds = new CheckBox("Show earbuds");
-        earbuds.selectedProperty().bindBidirectional(state.earbudsEnabledProperty());
-        Label suppressed = hint("Hidden while headphones are on");
-        suppressed.visibleProperty().bind(state.earbudsEnabledProperty().and(state.headphonesVisibleProperty()));
-        return section("Accessories",
-                row("Glasses", accessory(state.glassesModeProperty(), state.glassesDetectedProperty())),
-                row("Hat", accessory(state.hatModeProperty(), state.hatDetectedProperty())),
-                row("Headphones", accessory(state.headphonesModeProperty(), state.headphonesDetectedProperty())),
-                row("Earbuds", line(earbuds, suppressed)));
+    private Node glasses() {
+        return section("Glasses",
+                row("Show", accessory(state.glassesModeProperty(), state.glassesDetectedProperty())));
     }
 
     private Node microphone() {

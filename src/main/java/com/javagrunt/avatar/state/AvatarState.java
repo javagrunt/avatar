@@ -41,14 +41,9 @@ public final class AvatarState {
     private final StringProperty visionStatus = new SimpleStringProperty("Starting");
     private final StringProperty calibrationStatus = new SimpleStringProperty("");
     private final BooleanProperty glassesDetected = new SimpleBooleanProperty(false);
-    private final BooleanProperty hatDetected = new SimpleBooleanProperty(false);
-    private final BooleanProperty headphonesDetected = new SimpleBooleanProperty(false);
 
-    // User settings (persisted). The accessory defaults match the portrait the avatar is drawn from.
+    // User settings (persisted). Glasses start on to match the portrait the avatar is drawn from.
     private final ObjectProperty<AccessoryMode> glassesMode = new SimpleObjectProperty<>(AccessoryMode.ON);
-    private final ObjectProperty<AccessoryMode> hatMode = new SimpleObjectProperty<>(AccessoryMode.OFF);
-    private final ObjectProperty<AccessoryMode> headphonesMode = new SimpleObjectProperty<>(AccessoryMode.OFF);
-    private final BooleanProperty earbudsEnabled = new SimpleBooleanProperty(false);
     private final StringProperty microphoneId = new SimpleStringProperty("");
     private final DoubleProperty gainDb = new SimpleDoubleProperty(6);
     private final DoubleProperty gateDb = new SimpleDoubleProperty(-45);
@@ -66,17 +61,9 @@ public final class AvatarState {
 
     // Derived visibility. Exposed read-only so nothing can bypass the accessory rules.
     private final ReadOnlyBooleanWrapper glassesVisible = new ReadOnlyBooleanWrapper();
-    private final ReadOnlyBooleanWrapper hatVisible = new ReadOnlyBooleanWrapper();
-    private final ReadOnlyBooleanWrapper headphonesVisible = new ReadOnlyBooleanWrapper();
-    private final ReadOnlyBooleanWrapper earbudsVisible = new ReadOnlyBooleanWrapper();
 
     public AvatarState() {
         bindVisibility(glassesVisible, glassesMode, glassesDetected);
-        bindVisibility(hatVisible, hatMode, hatDetected);
-        bindVisibility(headphonesVisible, headphonesMode, headphonesDetected);
-        earbudsVisible.bind(Bindings.createBooleanBinding(
-                () -> AccessoryRules.earbudsVisible(earbudsEnabled.get(), headphonesVisible.get()),
-                earbudsEnabled, headphonesVisible));
     }
 
     private static void bindVisibility(ReadOnlyBooleanWrapper visible, ObjectProperty<AccessoryMode> mode,
@@ -87,7 +74,7 @@ public final class AvatarState {
 
     /** Everything the settings store writes to disk, for change tracking. */
     public Observable[] persistentProperties() {
-        return new Observable[] {glassesMode, hatMode, headphonesMode, earbudsEnabled, microphoneId, gainDb,
+        return new Observable[] {glassesMode, microphoneId, gainDb,
                 gateDb, smoothingAlpha, visionSource, cameraDevice, neutralFace, backdrop, stageSize, stageX, stageY};
     }
 
@@ -108,13 +95,8 @@ public final class AvatarState {
     public StringProperty visionStatusProperty() { return visionStatus; }
     public StringProperty calibrationStatusProperty() { return calibrationStatus; }
     public BooleanProperty glassesDetectedProperty() { return glassesDetected; }
-    public BooleanProperty hatDetectedProperty() { return hatDetected; }
-    public BooleanProperty headphonesDetectedProperty() { return headphonesDetected; }
 
     public ObjectProperty<AccessoryMode> glassesModeProperty() { return glassesMode; }
-    public ObjectProperty<AccessoryMode> hatModeProperty() { return hatMode; }
-    public ObjectProperty<AccessoryMode> headphonesModeProperty() { return headphonesMode; }
-    public BooleanProperty earbudsEnabledProperty() { return earbudsEnabled; }
     public StringProperty microphoneIdProperty() { return microphoneId; }
     public DoubleProperty gainDbProperty() { return gainDb; }
     public DoubleProperty gateDbProperty() { return gateDb; }
@@ -129,7 +111,4 @@ public final class AvatarState {
     public ObjectProperty<Viseme> testVisemeProperty() { return testViseme; }
 
     public ReadOnlyBooleanProperty glassesVisibleProperty() { return glassesVisible.getReadOnlyProperty(); }
-    public ReadOnlyBooleanProperty hatVisibleProperty() { return hatVisible.getReadOnlyProperty(); }
-    public ReadOnlyBooleanProperty headphonesVisibleProperty() { return headphonesVisible.getReadOnlyProperty(); }
-    public ReadOnlyBooleanProperty earbudsVisibleProperty() { return earbudsVisible.getReadOnlyProperty(); }
 }

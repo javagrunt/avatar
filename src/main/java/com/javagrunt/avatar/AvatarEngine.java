@@ -42,8 +42,6 @@ public final class AvatarEngine implements AutoCloseable {
     private final EmaFilter mouth = new EmaFilter(0);
 
     private final AccessoryDebouncer glasses = new AccessoryDebouncer();
-    private final AccessoryDebouncer hat = new AccessoryDebouncer();
-    private final AccessoryDebouncer headphones = new AccessoryDebouncer();
 
     private DoubleConsumer frameListener = _ -> { };
     private VisionReading lastVision;
@@ -133,8 +131,6 @@ public final class AvatarEngine implements AutoCloseable {
         }
         long at = reading.nanoTime();
         state.glassesDetectedProperty().set(glasses.update(reading.accessories().glasses(), at));
-        state.hatDetectedProperty().set(hat.update(reading.accessories().hat(), at));
-        state.headphonesDetectedProperty().set(headphones.update(reading.accessories().headphones(), at));
     }
 
     private void smoothFace(double dt) {

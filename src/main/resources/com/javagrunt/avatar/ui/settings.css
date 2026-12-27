@@ -1,0 +1,18 @@
+.root {
+    -fx-base: #232a35;
+    -fx-background: #1b212a;
+    -fx-control-inner-background: #161b22;
+    -fx-accent: #2fa6a0;
+    -fx-focus-color: #ffc145;
+    -fx-faint-focus-color: transparent;
+    -fx-font-size: 13px;
+}
+.scroll-pane { -fx-background-insets: 0; -fx-padding: 0; }
+.settings { -fx-padding: 20; -fx-spacing: 26; }
+.section { -fx-spacing: 10; }
+.heading { -fx-font-size: 16px; -fx-font-weight: bold; }
+.line { -fx-spacing: 10; -fx-alignment: center-left; }
+.row-label { -fx-min-width: 84; -fx-pref-width: 84; }
+.readout { -fx-min-width: 56; -fx-alignment: center-right; }
+.hint { -fx-text-fill: #a9b4c2; -fx-font-size: 12px; }
+.toggle-button:selected { -fx-base: #1f7a76; -fx-text-fill: white; }

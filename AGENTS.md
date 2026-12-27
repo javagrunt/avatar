@@ -1,0 +1,27 @@
+# JavaGrunt Avatar: agent guide
+
+Recorded from the user on 2026-12-26.
+
+- **Goal:** a custom VTuber avatar for the user's Twitch streams, captured by OBS.
+- **Audience:** Twitch viewers; the user operates it.
+- **Definition of done (first version):** `mvn javafx:run` opens a transparent 640x640 avatar stage and
+  a settings stage, with mic-driven visemes, accessory rules, smoothing, persistence, and swappable
+  camera, tracker and detector interfaces.
+- **Deadline:** none. This is a side project that stays behind the priorities in the user's profile.
+- **Autonomy:** full. Agents may edit, commit, create the GitHub repository and push without asking.
+- **Stack:** Java 25, OpenJFX 25, Maven, JUnit. Non-modular: never add `module-info.java`.
+
+## Constraints
+
+- No VTubing SDKs, Live2D or VRM runtimes, or commercial avatar toolkits.
+- No hand-written native OS bindings. Webcam and model access goes through the interfaces in `vision`.
+- Capture, audio analysis and inference stay off the JavaFX Application Thread. Workers publish
+  immutable records; only `AvatarEngine` moves them into `AvatarState`.
+- Accessory visibility is derived in `AvatarState`. Do not check modes in the renderer.
+- Keep the avatar window title stable, because OBS capture sources match on it.
+
+## Checks
+
+- `mvn package` runs the tests and builds `target/avatar.jar`.
+- For test runs of the app, pass `-Davatar.config=<temp file>` so the user's settings stay untouched.
+  Put `audio.microphone=none` in that file to leave the microphone alone.

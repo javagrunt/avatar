@@ -33,10 +33,10 @@ final class AnimeRenderer implements AvatarRenderer {
     /** Radius of the cylinder the face is wrapped around, and how strongly head turn rotates it. */
     private static final double FACE_RADIUS = 150;
     private static final double TURN = 0.45;
-    /** A small head on a wide frame gives the figure the build of a big athlete. */
-    private static final double HEAD_SCALE = 0.8;
+    /** A slightly small head on a wide frame makes the figure look tall and athletic without bulky muscle. */
+    private static final double HEAD_SCALE = 0.87;
     /** Moves the figure up into the space the smaller head leaves. */
-    private static final double LIFT = 52;
+    private static final double LIFT = 44;
     private static final double FLOOR_Y = UNITS + LIFT;
     private static final double ZOOM = 0.95;
     private static final double ZOOM_ARMS_WIDE = 0.55;
@@ -219,8 +219,8 @@ final class AnimeRenderer implements AvatarRenderer {
         g.closePath();
         g.fill();
         g.setFill(LINE);
-        taper(g, 262, 446, 286, 480, 312, 498, 2.6); // neck muscles
-        taper(g, 376, 444, 356, 478, 330, 498, 2.4);
+        taper(g, 274, 456, 290, 482, 312, 498, 2); // neck muscles
+        taper(g, 368, 454, 352, 480, 330, 498, 2);
         g.restore();
         neckPath(g);
         line(g, 3.6);
@@ -233,15 +233,15 @@ final class AnimeRenderer implements AvatarRenderer {
 
     /** The top edge leans with the head and stays hidden behind the jaw. */
     private void neckPath(GraphicsContext g) {
-        double[] topLeft = lean(248, 350);
-        double[] topRight = lean(392, 350);
-        double[] sideLeft = lean(242, 410);
-        double[] sideRight = lean(398, 410);
+        double[] topLeft = lean(256, 350);
+        double[] topRight = lean(384, 350);
+        double[] sideLeft = lean(252, 410);
+        double[] sideRight = lean(388, 410);
         g.beginPath();
         g.moveTo(topLeft[0], topLeft[1]);
-        g.bezierCurveTo(sideLeft[0], sideLeft[1], 236, 436, 190, 466);
-        g.bezierCurveTo(250, 530, 390, 530, 450, 466);
-        g.bezierCurveTo(404, 436, sideRight[0], sideRight[1], topRight[0], topRight[1]);
+        g.bezierCurveTo(sideLeft[0], sideLeft[1], 248, 440, 196, 468);
+        g.bezierCurveTo(250, 530, 390, 530, 444, 468);
+        g.bezierCurveTo(392, 440, sideRight[0], sideRight[1], topRight[0], topRight[1]);
         g.closePath();
     }
 
@@ -272,20 +272,14 @@ final class AnimeRenderer implements AvatarRenderer {
         g.bezierCurveTo(388, 518, 256, 520, 206, 456);
         g.closePath();
         g.fill();
-        // The chest: a heavy shadow under each side, and the groove between them.
-        taper(g, 156, 640, 208, 694, 306, 664, 11);
-        taper(g, 484, 640, 432, 694, 334, 664, 11);
-        taper(g, 318, 640, 322, 668, 318, 706, 5);
-        fold(g, 170, 530, 186, 566, 168, 612, 11);
-        fold(g, 478, 526, 458, 562, 470, 606, 9);
+        fold(g, 172, 560, 196, 606, 186, 676, 12);
+        fold(g, 474, 556, 446, 602, 456, 668, 10);
         g.restore();
         leftArm.sleeve(g);
         rightArm.sleeve(g);
 
         Art.springLeaf(g, CX, 590, 46, LEAF, SHIRT);
         g.setFill(LINE);
-        taper(g, 160, 646, 206, 688, 296, 668, 2.2); // lower edge of the chest
-        taper(g, 480, 646, 434, 688, 344, 668, 2.2);
         taper(g, 132, 508, 160, 556, 142, 640, 3); // where the sleeves meet the chest
         taper(g, 508, 508, 480, 556, 498, 640, 3);
         taper(g, 198, 466, CX, 566, 442, 466, 2.2); // collar rib
@@ -301,18 +295,18 @@ final class AnimeRenderer implements AvatarRenderer {
         g.fill();
     }
 
-    /** High trapezius slopes into the shoulders, then a chest that narrows toward the waist. */
+    /** Broad shoulders and a loose shirt that narrows a little toward the waist. */
     private static void shirtPath(GraphicsContext g) {
         g.beginPath();
-        g.moveTo(214, 438);
-        g.bezierCurveTo(168, 456, 124, 468, 84, 485);
-        g.bezierCurveTo(60, 520, 96, 600, 128, 650);
-        g.bezierCurveTo(146, 690, 152, 740, 154, 800);
-        g.lineTo(486, 800);
-        g.bezierCurveTo(488, 740, 494, 690, 512, 650);
-        g.bezierCurveTo(544, 600, 580, 520, 556, 486);
-        g.bezierCurveTo(516, 468, 472, 456, 426, 438);
-        g.bezierCurveTo(388, 514, 252, 514, 214, 438);
+        g.moveTo(216, 446);
+        g.bezierCurveTo(182, 470, 136, 480, 92, 491);
+        g.bezierCurveTo(70, 530, 100, 600, 126, 650);
+        g.bezierCurveTo(136, 690, 138, 740, 138, 800);
+        g.lineTo(502, 800);
+        g.bezierCurveTo(502, 740, 504, 690, 514, 650);
+        g.bezierCurveTo(540, 600, 570, 530, 548, 491);
+        g.bezierCurveTo(504, 480, 458, 470, 424, 446);
+        g.bezierCurveTo(388, 514, 252, 514, 216, 446);
         g.closePath();
     }
 

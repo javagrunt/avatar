@@ -46,7 +46,7 @@ final class AnimeArm {
     /** @param side -1 for the arm on screen left, 1 for screen right */
     AnimeArm(double side) {
         this.side = side;
-        this.shoulder = new Joint(CX + side * 238, 548, 64);
+        this.shoulder = new Joint(CX + side * 230, 544, 53);
         double[][] rest = target(ArmPose.DOWN, null);
         elbow = rest[0];
         wrist = rest[1];
@@ -72,7 +72,7 @@ final class AnimeArm {
     /** Elbow, wrist and hand direction for a pose. */
     private double[][] target(ArmPose pose, HeadAnchor head) {
         return switch (pose) {
-            case DOWN -> new double[][] {at(256, 772), at(226, 990), {0, 1}};
+            case DOWN -> new double[][] {at(246, 772), at(222, 990), {0, 1}};
             case HEAD_SCRATCH -> reach(at(284, 384), head.at(CX + side * 62, 128), side * -0.97, 0.12, 140);
             case ADJUST_GLASSES -> reach(at(262, 660), head.at(CX + side * 138, 276), side * -0.42, -0.91, 142);
             case HEAD_REST -> reach(at(206, 800), head.at(CX + side * 88, 372), side * -0.34, -0.94, 88);
@@ -93,8 +93,8 @@ final class AnimeArm {
     // ---- upper arm, drawn with the torso
 
     void upperArm(GraphicsContext g) {
-        Joint end = new Joint(elbow[0], elbow[1], 43);
-        Joint biceps = between(shoulder, end, 0.5, 58);
+        Joint end = new Joint(elbow[0], elbow[1], 36);
+        Joint biceps = between(shoulder, end, 0.5, 44);
         limb(g, SKIN, SKIN_SHADE, shoulder, biceps, end);
     }
 
@@ -130,16 +130,16 @@ final class AnimeArm {
 
     /** A snug short sleeve that ends halfway down the upper arm. */
     private Joint[] sleeve() {
-        Joint end = new Joint(elbow[0], elbow[1], 43);
-        return new Joint[] {shoulder.shifted(0, 0, 1.03), between(shoulder, end, 0.42, 63)};
+        Joint end = new Joint(elbow[0], elbow[1], 36);
+        return new Joint[] {shoulder.shifted(0, 0, 1.03), between(shoulder, end, 0.46, 53)};
     }
 
     // ---- forearm and hand, drawn in front of the head
 
     void forearm(GraphicsContext g) {
-        Joint start = new Joint(elbow[0], elbow[1], 43);
-        Joint end = new Joint(wrist[0], wrist[1], 29);
-        Joint muscle = between(start, end, 0.3, 46);
+        Joint start = new Joint(elbow[0], elbow[1], 36);
+        Joint end = new Joint(wrist[0], wrist[1], 26);
+        Joint muscle = between(start, end, 0.3, 38);
         limb(g, SKIN, SKIN_SHADE, start, muscle, end);
         hand(g);
     }
@@ -172,7 +172,7 @@ final class AnimeArm {
                 }
             }
             case THUMBS_UP -> {
-                merged(g, new Joint[] {p(4, 0, 28), p(36, 6, 40), p(58, 6, 36)},
+                merged(g, new Joint[] {p(4, 0, 26), p(36, 6, 40), p(58, 6, 36)},
                         new Joint[][] {{p(62, 26, 20), p(102, 24, 16), p(134, 32, 14)}});
                 for (int i = 0; i < 4; i++) { // fingers wrapped around, stacked top to bottom
                     double b = i == 0 || i == 3 ? 24 : 27;
@@ -190,7 +190,7 @@ final class AnimeArm {
     }
 
     private Joint[] palm() {
-        return new Joint[] {p(-4, 0, 28), p(34, 0, 38), p(58, 0, 39)};
+        return new Joint[] {p(-4, 0, 26), p(34, 0, 38), p(58, 0, 39)};
     }
 
     /** Hand coordinates: {@code a} runs from the wrist to the fingertips, {@code b} toward the thumb. */
